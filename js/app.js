@@ -380,6 +380,9 @@
   const ramp=(v,a,b)=>smooth((v-a)/(b-a));
   const mix=(a,b,t)=>a+(b-a)*t;
   const pose=(x,y,z=1,r=0)=>'translate3d('+x+'px,'+y+'px,0) rotate('+r+'deg) scale('+z+')';
+  const reading=[.12,.58,.66,.72,.45,.64,.65,0];
+  const journeys=[1.2,2.2,1.52,1.87,1.22,2.65,1.57,0];
+  const cardRate=1.85,contentStarts=[],contentEnds=[];
   let flow=false,targets={},starts=[],ends=[],offsets=[],active=-1;
   let w,h,skyW,skyH,px,py,baseX,baseY,ship,trackLength;
   let shown=0,queued=false,last=0,direct=null;
@@ -398,7 +401,7 @@
   }
   function jumpToProjectCard(i){
     if(flow)byId('scene-works').scrollTo({left:offsets[i],behavior:'instant'});
-    else move(targets.works+offsets[i]*1.25);
+    else move(contentStarts[4]+offsets[i]*cardRate);
   }
   function measure(){
     const previous=flow;
@@ -429,9 +432,13 @@
     let cursor=0;
     sections.forEach((el,i)=>{
       targets[el.id.slice(6)]=starts[i]=cursor;
-      cursor+=i===4?trackLength*1.25:Math.max(0,el.offsetHeight-h);
+      const pan=i===4?trackLength*cardRate:Math.max(0,el.offsetHeight-h);
+      const hold=unit*reading[i];
+      contentStarts[i]=cursor+hold*.5;
+      contentEnds[i]=contentStarts[i]+pan;
+      cursor+=hold+pan;
       ends[i]=cursor;
-      cursor+=unit*(i===0?1.2:i===1?2.2:[0,0,1.52,1.87,1.22,2.1,1.57][i]||1.16);
+      cursor+=unit*journeys[i];
     });
     space.style.height=flow?'0':(ends[7]+innerHeight)+'px';
     if(!flow){
@@ -441,6 +448,7 @@
     active=-1;direct=null;shown=scrollY;draw();
   }
   function flight(t){
+    orbit.style.opacity=1;
     const fly=ramp(t,.015,.56),follow=ramp(t,.37,.61),zoom=ramp(t,.595,.91);
     const radius=skyW*31/836;
     const approach=1+.42*follow;
@@ -489,7 +497,7 @@
         const arrival=j===1?ramp(progress,.72,.98):j===2?ramp(d,-.38,-.06):j===4||j===6||j===7?ramp(d,-.24,-.035):ramp(d,-.54,-.13);
         const exit=j===1?ramp(d,.23,.44):j===3||j===5||j===6?ramp(d,.1,.37):ramp(d,.13,.54);
         alpha=arrival*(1-exit);
-        const pan=j===4?0:Math.max(0,Math.min(ends[j]-starts[j],y-starts[j]));
+        const pan=j===4?0:Math.max(0,Math.min(contentEnds[j]-contentStarts[j],y-contentStarts[j]));
         const up=1-arrival;
         if(j===1)transform=pose(-w*.05*exit,h*(.055*up-.045*exit)-pan,1-.06*up-.08*exit);
         else transform=pose((j%2?1:-1)*w*.044*exit,h*(.14*up-.055*exit)-pan,
@@ -499,7 +507,7 @@
       el.style.opacity=alpha;
       el.style.transform=transform;
     });
-    const travel=clamp((y-starts[4])/Math.max(1,ends[4]-starts[4]));
+    const travel=clamp((y-contentStarts[4])/Math.max(1,contentEnds[4]-contentStarts[4]));
     track.style.transform=flow?'none':pose(-travel*trackLength,0);
     if(progress<2)flight(flightTime);
     if(flow||progress<1||progress<2&&flightTime<=.69){
@@ -534,28 +542,33 @@
       traveller.style.opacity=dusk.style.opacity=0;
     }
 
-    // The scope centre and inner radius are measured on the 1672 x 941 plate.
-    const aim=ramp(progress,5.14,5.52);
-    const through=ramp(progress,5.37,5.87);
+    // The large objective faces the green planet. Follow the small ocular
+    // at (1454.5, 656.5) in the 1672 x 941 illustration.
+    const aim=ramp(progress,5.44,5.72);
+    const through=ramp(progress,5.55,5.91);
     const sky=ramp(progress,6.22,6.88);
-    const radius=skyW*136/1672;
+    const radius=skyW*9.5/1672;
     const depth=Math.pow(Math.hypot(w,h)*.56/radius,through);
-    const startScale=1+(1-inside)*.20+.055*travel;
-    const labScale=mix(startScale,1.35,aim)*depth;
-    const startX=Math.max(w*.72,w-skyW*startScale*(1-1418/1672));
+    const scale=1+.16*(1-inside)+.045*travel*(1-ramp(progress,5.03,5.32));
+    const labScale=mix(scale,1.5,aim)*depth;
+    // Frame both ends on desktop. On narrow screens, pan from planet to eyepiece.
+    const focalX=1454.5/1672,focalY=656.5/941;
+    const framing=Math.min(.65,.45+.27*Math.min(1,w/skyW));
+    const startX=w*.5+skyW*scale*(focalX-framing);
     const scopeX=mix(startX,w*.5,aim);
-    const scopeY=mix(h*.49,h*.5,aim);
-    const labLeft=Math.max(w-skyW*labScale,Math.min(0,scopeX-skyW*1418/1672*labScale));
-    const labTop=Math.max(h-skyH*labScale,Math.min(0,scopeY-skyH*463/941*labScale));
-    lab.style.opacity=inside*(1-ramp(progress,5.87,5.94));
-    if(progress>=3.55&&progress<=5.94)lab.style.transform=pose(labLeft,labTop,labScale);
-
-    // Reveal Kanpur through the actual eyepiece, then push upward into its sky.
-    const apertureX=labLeft+skyW*1418/1672*labScale;
-    const apertureY=labTop+skyH*463/941*labScale;
-    const open=ramp(progress,5.39,5.59);
+    const scopeY=mix(h*.50+skyH*scale*(focalY-.48),h*.5,aim);
+    const labLeft=Math.max(w-skyW*labScale,Math.min(0,scopeX-skyW*focalX*labScale));
+    const labTop=Math.max(h-skyH*labScale,Math.min(0,scopeY-skyH*focalY*labScale));
+    // Darken the scope interior during the last part of the push-in.
+    const dark=ramp(through,.48,.77);
+    lab.style.opacity=inside*(1-dark);
+    if(progress>=3.55&&dark<1)lab.style.transform=pose(labLeft,labTop,labScale);
+    orbit.style.opacity=1-inside*(1-ramp(progress,5.92,5.99));
+    const apertureX=labLeft+skyW*focalX*labScale;
+    const apertureY=labTop+skyH*focalY*labScale;
+    const open=ramp(progress,5.62,5.76);
     lens.style.opacity=open*(1-ramp(progress,6.58,6.85));
-    if(progress>5.38&&progress<6.86){
+    if(progress>5.61&&progress<6.86){
       lens.style.clipPath=through>=.999?'none':'circle('+(radius*labScale)+'px at '+apertureX+'px '+apertureY+'px)';
       const cityScale=1+.25*(1-through)+sky*3.3;
       river.style.transform=pose((1-cityScale)*w*.73,(1-cityScale)*h*.116,cityScale);

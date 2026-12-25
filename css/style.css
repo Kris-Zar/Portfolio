@@ -1478,7 +1478,8 @@ body:not(.flow) :is(#scene-origin,#scene-craft).scene:not(#scene-hero):not(#scen
 }
 body:not(.flow) #scene-philosophy{padding-right:33vw}
 body:not(.flow) #scene-philosophy .comic-box{max-width:100%}
-.flow :is(#scene-works,#scene-philosophy){background-image:url(../assets/space/lab.webp);background-position:right center}
+.flow :is(#scene-works,#scene-philosophy){background-image:url(../assets/space/green-lab.webp);background-position:right center}
 @media(max-width:850px){
   body:not(.flow) #scene-philosophy{padding-right:var(--pad)}
 }
+.universe{background:#090716}

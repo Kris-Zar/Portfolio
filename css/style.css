@@ -1483,3 +1483,42 @@ body:not(.flow) #scene-philosophy .comic-box{max-width:100%}
   body:not(.flow) #scene-philosophy{padding-right:var(--pad)}
 }
 .universe{background:#090716}
+
+/* Contact portrait. The two poses share a 736px stride on a 1536px sheet. */
+#scene-contact .contact-wrap{
+  display:grid;grid-template-columns:minmax(0,1fr) min(29vw,39vh,360px);
+  gap:clamp(8px,2vw,32px);width:100%;max-width:1100px;
+}
+#scene-contact .contact-wrap>.comic-box{grid-area:1/1;min-width:0}
+.parth-portrait{
+  grid-area:1/2;width:100%;aspect-ratio:736/1024;
+  pointer-events:none;justify-self:center;
+}
+.parth-expression{
+  width:100%;height:100%;
+  background:url(../assets/space/parth.webp) 5.75% center/208.695652% 100% no-repeat;
+}
+@media(prefers-reduced-motion:no-preference){
+  #scene-contact.active .parth-expression{
+    animation:parth-reaction 4.6s steps(1,end) infinite;
+  }
+  #scene-contact.active .parth-portrait{
+    animation:parth-hover 4.6s ease-in-out infinite;
+  }
+}
+@keyframes parth-reaction{
+  0%,88%,100%{background-position-x:5.75%}
+  58%{background-position-x:97.75%}
+}
+@keyframes parth-hover{
+  0%,100%{transform:translateY(0)}
+  35%{transform:translateY(-1.6%)}
+  55%{transform:translateY(.4%)}
+  64%{transform:translateY(-3.2%)}
+  85%{transform:translateY(-1%)}
+}
+@media(max-width:860px){
+  #scene-contact .contact-wrap{grid-template-columns:minmax(0,1fr);max-width:680px;gap:16px}
+  #scene-contact .contact-wrap>.comic-box{grid-area:2/1}
+  .parth-portrait{grid-area:1/1;width:clamp(110px,22svh,186px)}
+}

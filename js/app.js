@@ -375,6 +375,7 @@
   const clamp=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>clamp(x)**2*(3-2*clamp(x));
   const pilot=byId('pilot'),orbit=byId('orbit'),dusk=byId('dusk'),river=byId('river');
+  const traveller=byId("marsPilot"),lab=byId("lab"),lens=byId("lens");
   const title=byId('heroTextWrap'),hint=byId('scrollHint');
   const ramp=(v,a,b)=>smooth((v-a)/(b-a));
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -421,6 +422,7 @@
     const cover=Math.max(w/1672,h/941);
     skyW=1672*cover;skyH=941*cover;
     orbit.style.width=skyW+'px';orbit.style.height=skyH+'px';
+    for(const plate of [dusk,lab]){plate.style.width=skyW+"px";plate.style.height=skyH+"px"}
     baseX=Math.min(w-Math.max(40,69*cover),w*.5+622*cover);
     baseY=Math.min(h*.70,h*.5+187.5*cover);
     const unit=Math.max(560,innerHeight);
@@ -429,7 +431,7 @@
       targets[el.id.slice(6)]=starts[i]=cursor;
       cursor+=i===4?trackLength*1.25:Math.max(0,el.offsetHeight-h);
       ends[i]=cursor;
-      cursor+=unit*(i===0?1.2:i===1?2.2:1.16);
+      cursor+=unit*(i===0?1.2:i===1?2.2:[0,0,1.52,1.87,1.22,2.1,1.57][i]||1.16);
     });
     space.style.height=flow?'0':(ends[7]+innerHeight)+'px';
     if(!flow){
@@ -462,7 +464,6 @@
     hint.style.visibility=t>.1?'hidden':'visible';
     dusk.style.opacity=ramp(t,.695,.89);
     dusk.style.transform=pose(0,h*.08*(1-zoom),1.24-.24*zoom);
-    river.style.opacity=0;
   }
   function draw(){
     const y=flow?0:Math.max(0,shown);
@@ -485,8 +486,8 @@
       let alpha=1,transform='none';
       if(!flow&&j===0)alpha=i<2?1-ramp(flightTime,.79,.86):0;
       else if(!flow){
-        const arrival=j===1?ramp(progress,.72,.98):j===2?ramp(d,-.38,-.06):ramp(d,-.54,-.13);
-        const exit=j===1?ramp(d,.23,.44):ramp(d,.13,.54);
+        const arrival=j===1?ramp(progress,.72,.98):j===2?ramp(d,-.38,-.06):j===4||j===6||j===7?ramp(d,-.24,-.035):ramp(d,-.54,-.13);
+        const exit=j===1?ramp(d,.23,.44):j===3||j===5||j===6?ramp(d,.1,.37):ramp(d,.13,.54);
         alpha=arrival*(1-exit);
         const pan=j===4?0:Math.max(0,Math.min(ends[j]-starts[j],y-starts[j]));
         const up=1-arrival;
@@ -500,23 +501,69 @@
     });
     const travel=clamp((y-starts[4])/Math.max(1,ends[4]-starts[4]));
     track.style.transform=flow?'none':pose(-travel*trackLength,0);
-    if(progress<2){
-      flight(flightTime);
-      const settle=ramp(flightTime,.76,1);
-      if(settle)dusk.style.transform=pose(-w*.135*settle,h*(.08*(1-ramp(flightTime,.595,.91))+.11*settle),1+.35*settle);
+    if(progress<2)flight(flightTime);
+    if(flow||progress<1||progress<2&&flightTime<=.69){
+      traveller.style.opacity=lab.style.opacity=lens.style.opacity=0;
       return;
     }
-    // Carry the camera through the observatory, orbit and riverbank.
-    const a=ramp(progress,1.08,1.92),b=ramp(progress,2.08,2.92);
-    const c=ramp(progress,3.05,3.92),e=ramp(progress,4.08,4.92);
-    const f=ramp(progress,5.08,5.92),g=ramp(progress,6.08,6.92);
-    const z=1+.35*a-.19*b+.56*c-.45*e+.45*f;
-    dusk.style.transform=pose(w*(-.135*a+.19*b-.17*c+.20*e-.25*f),h*(.11*a-.15*b+.23*c-.14*e),z);
-    dusk.style.opacity=1-ramp(c,.19,.84)+ramp(e,.18,.81)-ramp(f,.55,.96);
-    const scale=1.48-.40*c+.1*travel+.49*e-.67*g;
-    orbit.style.transform=pose((w-skyW*scale)*(.5+.32*(1-c+e-g)),(h-skyH*scale)*.51,scale);
-    river.style.opacity=ramp(f,.12,.71)*(1-ramp(g,.2,.88));
-    river.style.transform=pose(-w*.13*(1-f)+w*.14*g,h*.11*(1-f)-h*.13*g,1+.44*(1-f)+.46*g);
+    // On Mars the camera follows the same pilot back toward the painted dome.
+    // The lower lane remains free of panels, even when a tall panel pans.
+    const arrival=progress<2?ramp(flightTime,.69,1):1;
+    const approach=ramp(progress,2.02,3.47);
+    const enter=ramp(progress,3.33,3.83);
+    const inside=ramp(progress,3.55,3.80);
+    const stationX=skyW*37/480,stationY=skyH*208/270;
+    const stationScale=1.10+.29*approach;
+    const push=Math.pow(Math.max(1,1.35*w/(skyW*.18)),enter);
+    const zoom=stationScale*push;
+    const anchorX=mix(Math.min(stationX*stationScale,w*.14),w*.5,enter);
+    const anchorY=mix(h*.87,h*.50,enter);
+    const left=Math.max(w-skyW*zoom,Math.min(0,anchorX-stationX*zoom));
+    const top=Math.max(h-skyH*zoom,Math.min(0,anchorY-stationY*zoom));
+    const domeX=left+stationX*zoom,domeY=top+stationY*zoom;
+    if(progress<3.81){
+      dusk.style.transform=pose(left,top,zoom);
+      if(progress>=2)dusk.style.opacity=1;
+      const leg=.62*ramp(progress,2.02,2.98)+.38*ramp(progress,3.02,3.53);
+      const shipSize=Math.min(w*.22,h*.158,169)*mix(1,.43,leg);
+      const shipX=mix(w*(1.06-.21*arrival),domeX,leg);
+      const shipY=mix(h*.896,domeY,leg)-h*.032*Math.sin(leg*Math.PI);
+      traveller.style.transform=pose(shipX-80,shipY-80,shipSize/160,6-13*Math.sin(leg*Math.PI))+' scaleX(-1)';
+      traveller.style.opacity=arrival*(1-ramp(progress,3.44,3.58));
+    }else{
+      traveller.style.opacity=dusk.style.opacity=0;
+    }
+
+    // The scope centre and inner radius are measured on the 1672 x 941 plate.
+    const aim=ramp(progress,5.14,5.52);
+    const through=ramp(progress,5.37,5.87);
+    const sky=ramp(progress,6.22,6.88);
+    const radius=skyW*136/1672;
+    const depth=Math.pow(Math.hypot(w,h)*.56/radius,through);
+    const startScale=1+(1-inside)*.20+.055*travel;
+    const labScale=mix(startScale,1.35,aim)*depth;
+    const startX=Math.max(w*.72,w-skyW*startScale*(1-1418/1672));
+    const scopeX=mix(startX,w*.5,aim);
+    const scopeY=mix(h*.49,h*.5,aim);
+    const labLeft=Math.max(w-skyW*labScale,Math.min(0,scopeX-skyW*1418/1672*labScale));
+    const labTop=Math.max(h-skyH*labScale,Math.min(0,scopeY-skyH*463/941*labScale));
+    lab.style.opacity=inside*(1-ramp(progress,5.87,5.94));
+    if(progress>=3.55&&progress<=5.94)lab.style.transform=pose(labLeft,labTop,labScale);
+
+    // Reveal Kanpur through the actual eyepiece, then push upward into its sky.
+    const apertureX=labLeft+skyW*1418/1672*labScale;
+    const apertureY=labTop+skyH*463/941*labScale;
+    const open=ramp(progress,5.39,5.59);
+    lens.style.opacity=open*(1-ramp(progress,6.58,6.85));
+    if(progress>5.38&&progress<6.86){
+      lens.style.clipPath=through>=.999?'none':'circle('+(radius*labScale)+'px at '+apertureX+'px '+apertureY+'px)';
+      const cityScale=1+.25*(1-through)+sky*3.3;
+      river.style.transform=pose((1-cityScale)*w*.73,(1-cityScale)*h*.116,cityScale);
+    }
+    if(progress>=5.85){
+      const orbitScale=1+.5*(1-sky);
+      orbit.style.transform=pose((w-skyW*orbitScale)*.5,(h-skyH*orbitScale)*.51,orbitScale);
+    }
   }
   function schedule(){
     if(!queued&&!flow){queued=true;requestAnimationFrame(tick)}

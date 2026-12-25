@@ -1466,3 +1466,19 @@ body:not(.flow) .belief-punchline{font-size:clamp(14px,1.14vw,21px)}
   body:not(.flow) .belief-body{font-size:13px;line-height:1.38}
   body:not(.flow) .belief-punchline{font-size:13px;padding-top:7px}
 }
+
+/* Only the illustration moves behind the reading panels. */
+#marsPilot,#lab,#lens{opacity:0;pointer-events:none}
+#lens{position:absolute;inset:0;overflow:hidden}
+#lens #river{opacity:1;transform-origin:0 0}
+.universe :is(#lab,#dusk,#marsPilot){inset:auto;left:0;top:0;transform-origin:0 0;object-fit:fill}
+.universe #marsPilot{width:160px;height:160px;transform-origin:50% 50%}
+body:not(.flow) :is(#scene-origin,#scene-craft).scene:not(#scene-hero):not(#scene-works){
+  padding-bottom:max(100px,20dvh)
+}
+body:not(.flow) #scene-philosophy{padding-right:33vw}
+body:not(.flow) #scene-philosophy .comic-box{max-width:100%}
+.flow :is(#scene-works,#scene-philosophy){background-image:url(../assets/space/lab.webp);background-position:right center}
+@media(max-width:850px){
+  body:not(.flow) #scene-philosophy{padding-right:var(--pad)}
+}

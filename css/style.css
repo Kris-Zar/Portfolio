@@ -1389,3 +1389,58 @@ html,body{height:auto;overflow-x:clip;background:#100e21}
 }
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+
+/* The stage stays in place. Tall panels get their own stretch of the journey. */
+body:not(.flow) .scene:not(#scene-hero):not(#scene-works){
+  height:auto;bottom:auto;min-height:100%;padding-block:78px 42px
+}
+body:not(.flow) #scene-belief .comic-box{max-height:none}
+body:not(.flow) #scene-kanpur{justify-content:flex-start}
+body:not(.flow) .kanpur-layout{min-height:calc(100dvh - 164px);height:auto}
+body:not(.flow) .universe{overflow:hidden}
+body:not(.flow) #orbit{inset:auto;left:0;top:0;transform-origin:0 0;object-fit:fill}
+body:not(.flow) #pilot{position:relative}
+body:not(.flow) .track{flex:none}
+body:not(.flow) #scene-works .track{max-width:none}
+body:not(.flow) .craft-layout{max-width:min(100%,1040px)}
+body:not(.flow) .belief-wrap{max-width:800px}
+body:not(.flow) .philosophy-wrap{max-width:min(100%,820px)}
+body:not(.flow) .contact-wrap{max-width:min(720px,100%)}
+body:not(.flow) .kanpur-layout,body:not(.flow) .hero-layout{max-width:1200px}
+@media(max-width:959px){
+  body:not(.flow) #scene-hero{padding-top:14svh;padding-bottom:66px}
+  body:not(.flow) #pilot{width:66%;align-self:flex-start}
+  body:not(.flow) #scrollHint{bottom:-50px}
+  body:not(.flow) #scene-kanpur .kanpur-header{max-width:100%;margin-bottom:32svh}
+  .copy-mail-wrap,.btn-comic{white-space:normal;overflow-wrap:anywhere}
+  .social-links-bar{flex-wrap:wrap;justify-content:center}
+  .meta-row{flex-direction:column}
+  .project-card,.work-head{width:min(78vw,400px);flex:0 0 min(78vw,400px)}
+  .track{padding-left:10vw;gap:10vw}
+  .project-card{padding:14px}
+  .track-cards-wrap{gap:9vw}
+  .top-bar{padding:0 2vw;background:linear-gradient(#100d2bf5,transparent)}
+}
+@media(max-width:550px){
+  .comic-headline{font-size:clamp(24px,7.6vw,32px)!important}
+  .comic-box,.craft-schematic{padding:16px}
+  .copy-mail-wrap{font-size:13px;flex-wrap:wrap}
+  .pipeline-node{padding:12px}
+  .comic-strip-4panel{grid-template-columns:1fr}
+  .carve-highlight{white-space:normal}
+  .top-bar .btn-comic{padding:6px 4px;font-size:10px}
+}
+@media(max-height:570px){
+  body:not(.flow) #scene-hero{padding:65px 4vw 16px}
+  body:not(.flow) .hero-layout{flex-direction:row;justify-content:space-around}
+  body:not(.flow) .hero-text-wrap{width:48%}
+  body:not(.flow) .hero-title{font-size:min(10vw,14vh)}
+  body:not(.flow) .hero-role{font-size:15px;margin-top:8px}
+  body:not(.flow) .hero-tagline{font-size:12px}
+  body:not(.flow) #pilot{height:82%;flex:none;width:30%;margin-right:16%}
+  body:not(.flow) #scrollHint{bottom:0;font-size:10px;padding:6px}
+  .work-head{max-height:calc(100dvh - 138px);overflow:auto;gap:7px}
+  .work-head .comic-headline{font-size:24px}
+  .works-meta-box,.scroll-track-indicator{display:none}
+  .project-card{min-height:0;max-height:calc(100dvh - 115px)}
+}

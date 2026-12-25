@@ -374,68 +374,155 @@
   const quiet=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-  let distance=0,unit=0,flow=false,targets={},offsets=[],queued=false,active=-1;
+  const pilot=byId('pilot'),orbit=byId('orbit'),dusk=byId('dusk'),river=byId('river');
+  const title=byId('heroTextWrap'),hint=byId('scrollHint');
+  const ramp=(v,a,b)=>smooth((v-a)/(b-a));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const pose=(x,y,z=1,r=0)=>'translate3d('+x+'px,'+y+'px,0) rotate('+r+'deg) scale('+z+')';
+  let flow=false,targets={},starts=[],ends=[],offsets=[],active=-1;
+  let w,h,skyW,skyH,px,py,baseX,baseY,ship,trackLength;
+  let shown=0,queued=false,last=0,direct=null;
   function move(y){
-    window.scrollTo({top:y,behavior:quiet.matches||Math.abs(y-scrollY)>innerHeight*2?'instant':'smooth'});
+    // Long navigation jumps bypass unrelated chapters. The explore button flies.
+    const far=Math.abs(y-scrollY)>Math.max(starts[1]+1,innerHeight*2);
+    direct=far?y:null;
+    window.scrollTo({top:y,behavior:far?'instant':'smooth'});
+    schedule();
   }
   function jumpToScene(key){
     if(!Object.hasOwn(targets,key))return;
-    if(flow)byId('scene-'+key).scrollIntoView({block:'start',behavior:quiet.matches?'instant':'smooth'});
+    if(flow)byId('scene-'+key).scrollIntoView({block:'start',behavior:'instant'});
     else move(targets[key]);
     if(key==='works'&&flow)byId('scene-works').scrollLeft=0;
   }
   function jumpToProjectCard(i){
-    if(flow)byId('scene-works').scrollTo({left:offsets[i],behavior:quiet.matches?'instant':'smooth'});
+    if(flow)byId('scene-works').scrollTo({left:offsets[i],behavior:'instant'});
     else move(targets.works+offsets[i]*1.25);
   }
   function measure(){
-    const fraction=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
-    const before=flow;
-    flow=quiet.matches||innerWidth<960||innerHeight<705;
+    const previous=flow;
+    const fraction=scrollY/Math.max(1,ends[7]||1);
+    flow=quiet.matches;
     document.body.classList.toggle('flow',flow);
-    const width=stage.clientWidth; if(!flow)byId("scene-works").scrollLeft=0;
-    unit=Math.round(innerHeight*1.28);
-    distance=Math.max(0,track.scrollWidth-width);
+    w=stage.clientWidth;h=stage.clientHeight;
+    sections.forEach(el=>el.style.transform='none');
+    pilot.style.transform=track.style.transform='none';
     const box=track.getBoundingClientRect();
+    trackLength=Math.max(0,track.scrollWidth-w);
     offsets=Array.from(projectsGrid.children,c=>{
       const b=c.getBoundingClientRect();
-      return Math.min(distance,Math.max(0,b.left-box.left+(b.width-width)/2));
+      return Math.min(trackLength,Math.max(0,b.left-box.left+(b.width-w)/2));
     });
-    const end=4*unit+distance*1.25;
-    targets={hero:0,belief:unit,craft:2*unit,origin:3*unit,works:4*unit,philosophy:end+unit,kanpur:end+2*unit,contact:end+3*unit};
-    space.style.height=flow?'0':(targets.contact+innerHeight)+'px';
-    if(!flow&&before===flow&&scrollY>0)window.scrollTo(0,Math.round(fraction*targets.contact));
-    active=-1;
-    draw();
+    const frame=stage.getBoundingClientRect(),p=pilot.getBoundingClientRect();
+    px=p.left-frame.left-stage.clientLeft+p.width/2;
+    py=p.top-frame.top-stage.clientTop+p.height/2;
+    ship=Math.min(p.width,p.height);
+    // The painted planet is centred at (1458,658) on the 1672 x 941 plate.
+    const cover=Math.max(w/1672,h/941);
+    skyW=1672*cover;skyH=941*cover;
+    orbit.style.width=skyW+'px';orbit.style.height=skyH+'px';
+    baseX=Math.min(w-Math.max(40,69*cover),w*.5+622*cover);
+    baseY=Math.min(h*.70,h*.5+187.5*cover);
+    const unit=Math.max(560,innerHeight);
+    let cursor=0;
+    sections.forEach((el,i)=>{
+      targets[el.id.slice(6)]=starts[i]=cursor;
+      cursor+=i===4?trackLength*1.25:Math.max(0,el.offsetHeight-h);
+      ends[i]=cursor;
+      cursor+=i===0?unit*1.85:unit*1.16;
+    });
+    space.style.height=flow?'0':(ends[7]+innerHeight)+'px';
+    if(!flow){
+      byId('scene-works').scrollLeft=0;
+      if(!previous&&active>=0&&scrollY>0)window.scrollTo({top:fraction*ends[7],behavior:'instant'});
+    }
+    active=-1;direct=null;shown=scrollY;draw();
+  }
+  function flight(t){
+    const fly=ramp(t,.015,.56),follow=ramp(t,.23,.61),zoom=ramp(t,.595,.91);
+    const radius=skyW*31/836;
+    const approach=1+.42*follow;
+    const magnify=approach*Math.pow(Math.max(1.5,.66*h/(1.42*radius)),zoom);
+    const cx=mix(mix(baseX,w*.62,follow),w*.5,zoom);
+    const cy=mix(mix(baseY,h*.59,follow),h*.84,zoom);
+    // Keep the planet locked to the camera, including on portrait screens.
+    const x=Math.max(w-skyW*magnify,Math.min(0,cx-1458/1672*skyW*magnify));
+    const y=Math.max(h-skyH*magnify,Math.min(0,cy-658/941*skyH*magnify));
+    orbit.style.transform=pose(x,y,magnify);
+    const arc=Math.sin(Math.PI*fly);
+    const size=mix(ship,Math.min(ship*.25,radius*1.3),fly)*magnify/approach;
+    const tx=mix(px,x+1458/1672*skyW*magnify,fly)-w*.045*arc;
+    const ty=mix(py,y+658/941*skyH*magnify-radius*magnify-size*.36,fly)-h*.23*arc;
+    pilot.style.transform=pose(tx-px,ty-py,size/Math.max(1,ship),-22*arc+8*fly);
+    pilot.style.opacity=1-ramp(t,.655,.805);
+    title.style.opacity=1-ramp(t,.015,.29);
+    title.style.transform=pose(0,-h*.11*fly,1-.24*fly);
+    hint.style.opacity=1-ramp(t,0,.1);
+    hint.style.visibility=t>.1?'hidden':'visible';
+    dusk.style.opacity=ramp(t,.695,.89);
+    dusk.style.transform=pose(0,h*.08*(1-zoom),1.24-.24*zoom);
+    river.style.opacity=0;
   }
   function draw(){
-    queued=false;
-    const y=scrollY;
-    const progress=flow?0:Math.min(4,y/unit)+Math.max(0,(y-targets.works-distance*1.25)/unit);
-    const index=Math.min(7,Math.max(0,Math.round(progress)));
+    const y=flow?0:Math.max(0,shown);
+    let i=0;
+    while(i<7&&y>=starts[i+1])i++;
+    const t=i===7?0:clamp((y-ends[i])/(starts[i+1]-ends[i]));
+    const progress=i+t;
+    const index=i+(t>(i===0?.76:.5)?1:0);
     if(index!==active){
       active=index;
-      sections.forEach((el,i)=>{
-        el.inert=!flow&&i!==index;
-        el.classList.toggle('active',flow||i===index);
+      sections.forEach((el,j)=>{
+        el.inert=!flow&&j!==index;
+        el.classList.toggle('active',flow||j===index);
         el.style.pointerEvents=el.inert?'none':'auto';
       });
     }
-    sections.forEach((el,i)=>{
-      const d=progress-i;
-      const alpha=flow?1:1-smooth((Math.abs(d)-.17)/.65);
+    sections.forEach((el,j)=>{
+      const d=progress-j;
+      let alpha=1,transform='none';
+      if(!flow&&j===0)alpha=1-ramp(progress,.79,.86);
+      else if(!flow){
+        const arrival=j===1?ramp(progress,.735,.985):ramp(d,-.54,-.13);
+        const exit=ramp(d,.13,.54);
+        alpha=arrival*(1-exit);
+        const pan=j===4?0:Math.max(0,Math.min(ends[j]-starts[j],y-starts[j]));
+        const up=1-arrival;
+        transform=pose((j%2?1:-1)*w*.044*exit,h*((j===1?.40:.14)*up-.055*exit)-pan,
+          1-.24*up+.40*exit);
+      }
       el.style.visibility=alpha>0?'visible':'hidden';
       el.style.opacity=alpha;
-      el.style.transform=flow||i===0?'none':'translate3d(0,'+(-d*18)+'vh,0) scale('+(1-.07*Math.abs(d))+')';
+      el.style.transform=transform;
     });
-    const travel=clamp((y-targets.works)/Math.max(1,distance*1.25));
-    track.style.transform=flow?'none':'translate3d('+(-travel*distance)+'px,0,0)';
-    const lift=smooth(progress);
-    byId('pilot').style.transform='translate3d('+lift*46+'vw,'+(-lift*43)+'vh,0) rotate('+(-lift*18)+'deg) scale('+(1+.45*lift)+')';
-    byId('heroTextWrap').style.transform='translateY('+(-lift*18)+'vh)';
-    byId('orbit').style.transform='scale('+(1+.09*lift+.05*travel)+')';
-    byId('dusk').style.opacity=flow?0:smooth(progress-1)*(1-smooth(progress-3))+smooth(progress-4)*(1-smooth(progress-5));
-    byId('river').style.opacity=flow?0:smooth(progress-5)*(1-smooth(progress-6));
+    const travel=clamp((y-starts[4])/Math.max(1,ends[4]-starts[4]));
+    track.style.transform=flow?'none':pose(-travel*trackLength,0);
+    if(progress<1){flight(progress);return}
+    // Carry the camera through the observatory, orbit and riverbank.
+    const a=ramp(progress,1.08,1.92),b=ramp(progress,2.08,2.92);
+    const c=ramp(progress,3.05,3.92),e=ramp(progress,4.08,4.92);
+    const f=ramp(progress,5.08,5.92),g=ramp(progress,6.08,6.92);
+    const z=1+.35*a-.19*b+.56*c-.45*e+.45*f;
+    dusk.style.transform=pose(w*(-.135*a+.19*b-.17*c+.20*e-.25*f),h*(.11*a-.15*b+.23*c-.14*e),z);
+    dusk.style.opacity=1-ramp(c,.19,.84)+ramp(e,.18,.81)-ramp(f,.55,.96);
+    const scale=1.48-.40*c+.1*travel+.49*e-.67*g;
+    orbit.style.transform=pose((w-skyW*scale)*(.5+.32*(1-c+e-g)),(h-skyH*scale)*.51,scale);
+    river.style.opacity=ramp(f,.12,.71)*(1-ramp(g,.2,.88));
+    river.style.transform=pose(-w*.13*(1-f)+w*.14*g,h*.11*(1-f)-h*.13*g,1+.44*(1-f)+.46*g);
+  }
+  function schedule(){
+    if(!queued&&!flow){queued=true;requestAnimationFrame(tick)}
+  }
+  function tick(now){
+    queued=false;
+    if(flow)return;
+    const dt=Math.max(8,Math.min(42,now-last||16));
+    last=now;
+    const delta=scrollY-shown;
+    shown=direct!==null||Math.abs(delta)<.35?scrollY:shown+delta*(1-Math.exp(-dt/86));
+    direct=null;
+    draw();
+    if(shown!==scrollY)schedule();
   }
   document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>jumpToScene(b.dataset.jump)));
   function route(){
@@ -445,7 +532,7 @@
   }
   populateData();setupHonk();measure();route();
   addEventListener('hashchange',route);
-  addEventListener('scroll',()=>{if(!flow&&!queued){queued=true;requestAnimationFrame(draw)}},{passive:true});
+  addEventListener('scroll',schedule,{passive:true});
   addEventListener('resize',measure);
   quiet.addEventListener('change',measure);
   document.fonts.ready.then(measure);

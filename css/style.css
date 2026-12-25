@@ -1209,7 +1209,7 @@ html, body {
   font-weight: 700;
   color: var(--ink);
   cursor: pointer;
-  transition: all 0.1s ease;
+  transition: all 0.2s ease;
 }
 
 .copy-mail-wrap:hover {
@@ -1500,10 +1500,10 @@ body:not(.flow) #scene-philosophy .comic-box{max-width:100%}
 }
 @media(prefers-reduced-motion:no-preference){
   #scene-contact.active .parth-expression{
-    animation:parth-reaction 3.6s steps(1,end) infinite;
+    animation:parth-reaction 2.1s steps(1,end) infinite;
   }
   #scene-contact.active .parth-portrait{
-    animation:parth-hover 3.6s ease-in-out infinite;
+    animation:parth-hover 2.1s ease-in-out infinite;
   }
 }
 @keyframes parth-reaction{

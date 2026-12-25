@@ -429,7 +429,7 @@
       targets[el.id.slice(6)]=starts[i]=cursor;
       cursor+=i===4?trackLength*1.25:Math.max(0,el.offsetHeight-h);
       ends[i]=cursor;
-      cursor+=i===0?unit*1.85:unit*1.16;
+      cursor+=unit*(i===0?1.2:i===1?2.2:1.16);
     });
     space.style.height=flow?'0':(ends[7]+innerHeight)+'px';
     if(!flow){
@@ -439,7 +439,7 @@
     active=-1;direct=null;shown=scrollY;draw();
   }
   function flight(t){
-    const fly=ramp(t,.015,.56),follow=ramp(t,.23,.61),zoom=ramp(t,.595,.91);
+    const fly=ramp(t,.015,.56),follow=ramp(t,.37,.61),zoom=ramp(t,.595,.91);
     const radius=skyW*31/836;
     const approach=1+.42*follow;
     const magnify=approach*Math.pow(Math.max(1.5,.66*h/(1.42*radius)),zoom);
@@ -452,10 +452,11 @@
     const arc=Math.sin(Math.PI*fly);
     const size=mix(ship,Math.min(ship*.25,radius*1.3),fly)*magnify/approach;
     const tx=mix(px,x+1458/1672*skyW*magnify,fly)-w*.045*arc;
-    const ty=mix(py,y+658/941*skyH*magnify-radius*magnify-size*.36,fly)-h*.23*arc;
+    const narrow=w<740;
+    const ty=mix(py,y+658/941*skyH*magnify-radius*magnify-size*.36,fly)-h*(narrow?.23-.38*ramp(t,.16,.3):.23)*arc;
     pilot.style.transform=pose(tx-px,ty-py,size/Math.max(1,ship),-22*arc+8*fly);
     pilot.style.opacity=1-ramp(t,.655,.805);
-    title.style.opacity=1-ramp(t,.015,.29);
+    title.style.opacity=1-ramp(t,.015,.21);
     title.style.transform=pose(0,-h*.11*fly,1-.24*fly);
     hint.style.opacity=1-ramp(t,0,.1);
     hint.style.visibility=t>.1?'hidden':'visible';
@@ -469,7 +470,8 @@
     while(i<7&&y>=starts[i+1])i++;
     const t=i===7?0:clamp((y-ends[i])/(starts[i+1]-ends[i]));
     const progress=i+t;
-    const index=i+(t>(i===0?.76:.5)?1:0);
+    const flightTime=i===0?t*.36:.36+t*.64;
+    const index=i+(t>(i===0?.80:i===1?.64:.5)?1:0);
     if(index!==active){
       active=index;
       sections.forEach((el,j)=>{
@@ -481,14 +483,15 @@
     sections.forEach((el,j)=>{
       const d=progress-j;
       let alpha=1,transform='none';
-      if(!flow&&j===0)alpha=1-ramp(progress,.79,.86);
+      if(!flow&&j===0)alpha=i<2?1-ramp(flightTime,.79,.86):0;
       else if(!flow){
-        const arrival=j===1?ramp(progress,.735,.985):ramp(d,-.54,-.13);
-        const exit=ramp(d,.13,.54);
+        const arrival=j===1?ramp(progress,.72,.98):j===2?ramp(d,-.38,-.06):ramp(d,-.54,-.13);
+        const exit=j===1?ramp(d,.23,.44):ramp(d,.13,.54);
         alpha=arrival*(1-exit);
         const pan=j===4?0:Math.max(0,Math.min(ends[j]-starts[j],y-starts[j]));
         const up=1-arrival;
-        transform=pose((j%2?1:-1)*w*.044*exit,h*((j===1?.40:.14)*up-.055*exit)-pan,
+        if(j===1)transform=pose(-w*.05*exit,h*(.055*up-.045*exit)-pan,1-.06*up-.08*exit);
+        else transform=pose((j%2?1:-1)*w*.044*exit,h*(.14*up-.055*exit)-pan,
           1-.24*up+.40*exit);
       }
       el.style.visibility=alpha>0?'visible':'hidden';
@@ -497,7 +500,12 @@
     });
     const travel=clamp((y-starts[4])/Math.max(1,ends[4]-starts[4]));
     track.style.transform=flow?'none':pose(-travel*trackLength,0);
-    if(progress<1){flight(progress);return}
+    if(progress<2){
+      flight(flightTime);
+      const settle=ramp(flightTime,.76,1);
+      if(settle)dusk.style.transform=pose(-w*.135*settle,h*(.08*(1-ramp(flightTime,.595,.91))+.11*settle),1+.35*settle);
+      return;
+    }
     // Carry the camera through the observatory, orbit and riverbank.
     const a=ramp(progress,1.08,1.92),b=ramp(progress,2.08,2.92);
     const c=ramp(progress,3.05,3.92),e=ramp(progress,4.08,4.92);
@@ -527,7 +535,7 @@
   document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>jumpToScene(b.dataset.jump)));
   function route(){
     const hash=location.hash.replace(/^#(scene-)?/,'').toLowerCase();
-    const key=({home:'hero',work:'works',about:'kanpur',skills:'craft'})[hash]||hash;
+    const key=({home:'hero',work:'works',about:'belief',skills:'craft'})[hash]||hash;
     if(key)jumpToScene(key);
   }
   populateData();setupHonk();measure();route();

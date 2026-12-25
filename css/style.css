@@ -1444,3 +1444,25 @@ body:not(.flow) .kanpur-layout,body:not(.flow) .hero-layout{max-width:1200px}
   .works-meta-box,.scroll-track-indicator{display:none}
   .project-card{min-height:0;max-height:calc(100dvh - 115px)}
 }
+
+/* Read About in the open sky while the rocket approaches on the right. */
+body:not(.flow) #scene-belief{
+  align-items:flex-start;padding: max(68px,7vh) 0 max(28px,21vh) 12%;
+}
+body:not(.flow) .belief-wrap{width:min(44vw,800px)}
+body:not(.flow) .belief-lead{font-size:clamp(23px,2.2vw,42px)}
+body:not(.flow) .belief-body{font-size:clamp(14px,1.12vw,20px)}
+body:not(.flow) .belief-punchline{font-size:clamp(14px,1.14vw,21px)}
+@media(max-width:1150px){
+  body:not(.flow) #scene-belief{padding-left:5%}
+  body:not(.flow) .belief-wrap{width:54vw}
+  body:not(.flow) #scene-belief .comic-box{padding:16px;gap:10px}
+}
+@media(max-width:739px){
+  body:not(.flow) #scene-belief{padding:66px 4% 43svh;justify-content:flex-start}
+  body:not(.flow) .belief-wrap{width:100%}
+  body:not(.flow) #scene-belief .comic-box{padding:12px;gap:7px}
+  body:not(.flow) .belief-lead{font-size:clamp(18px,4.8vw,24px)}
+  body:not(.flow) .belief-body{font-size:13px;line-height:1.38}
+  body:not(.flow) .belief-punchline{font-size:13px;padding-top:7px}
+}

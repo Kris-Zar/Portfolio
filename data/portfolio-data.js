@@ -336,18 +336,6 @@ const PORTFOLIO_DATA = {
       issuer: "HackerRank",
       badge: "Gold Badge"
     }
-  ],
-
-  // Bottom Navigation Chapters for the Scrubber Ruler
-  chapters: [
-    { id: "hero", label: "Hook", title: "First Principles" },
-    { id: "belief", label: "Stance", title: "The Stance" },
-    { id: "craft", label: "What", title: "AI & Automation" },
-    { id: "origin", label: "Origin", title: "~2 Years In" },
-    { id: "works", label: "Works", title: "Selected Projects" },
-    { id: "philosophy", label: "Philosophy", title: "Invisible Intelligence" },
-    { id: "kanpur", label: "Kanpur", title: "Roots & Soul" },
-    { id: "contact", label: "Signal", title: "Get in Touch" }
   ]
 };
 
@@ -358,3 +346,4 @@ if (typeof window !== "undefined") {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = PORTFOLIO_DATA;
 }
+

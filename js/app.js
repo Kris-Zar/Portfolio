@@ -1,794 +1,835 @@
 /**
  * =========================================================================
- * THE GRAPHIC NOVEL MEMOIR — APPLICATION LOGIC
- * Master Scroll Scrub · Pupil Tracking · Dynamic Tabs · Kanpur Auto Physics
+ * PARTH SAXENA — ORBITAL PORTFOLIO CONTROLLER
+ * Data rendering, native dialog details, accessible navigation &
+ * reversible La Vida-inspired GSAP ScrollTrigger camera choreography.
  * =========================================================================
  */
 
 (function () {
-  'use strict';
+  "use strict";
 
-  // 1. Data Validation
-  const DATA = window.PORTFOLIO_DATA || {};
-  if (!DATA.personal) {
-    console.error("PORTFOLIO_DATA is missing or not loaded.");
+  const DATA = window.PORTFOLIO_DATA;
+  if (!DATA || !Array.isArray(DATA.projects) || DATA.projects.length === 0) {
     return;
   }
 
-  // DOM Elements
-  const stage = document.getElementById("stage");
-  const dustCanvas = document.getElementById("dustCanvas");
-  const rulerHead = document.getElementById("rulerHead");
-  const rulerMarkers = document.getElementById("rulerMarkers");
-  const projectsGrid = document.getElementById("projectsGrid");
-  const worksTabs = document.getElementById("worksTabs");
-  const caseDrawer = document.getElementById("caseDrawer");
-  const drawerPanel = document.getElementById("drawerPanel");
-  const drawerContent = document.getElementById("drawerContent");
-  const drawerCloseBtn = document.getElementById("drawerCloseBtn");
-  let lenis = null;
-  const soundBtn = document.getElementById("soundBtn");
-  const soundLabel = document.getElementById("soundLabel");
-  const copyMailBtn = document.getElementById("copyMailBtn");
-  const honkBtn = document.getElementById("honkBtn");
-  const comicCursor = document.getElementById("comicCursor");
-  const cursorPill = document.getElementById("cursorPill");
-  const selBox = document.getElementById("selBox");
-  const dimTag = document.getElementById("dimTag");
+  const projects = DATA.projects;
+  const totalProjects = projects.length;
 
-  // 2. Populate Static Narrative Data
-  function populateData() {
-    // Brand & Hero
-    document.getElementById("brandName").textContent = DATA.personal.name || "AI Engineer";
-    document.getElementById("brandStatus").textContent = "Building Systems";
-    document.getElementById("heroName").textContent = DATA.personal.name || "AI Engineer";
-    document.getElementById("heroRole").textContent = DATA.personal.role;
-    document.getElementById("heroTagline").textContent = `"${DATA.personal.tagline}"`;
-    document.getElementById("heroHook").textContent = DATA.personal.hook;
+  const projectsContainer = document.getElementById("projectsContainer");
+  const moreProjectsContainer = document.getElementById("moreProjectsContainer");
+  const openingStage = document.getElementById("openingStage");
+  const detailDialog = document.getElementById("detailDialog");
+  const dialogKicker = document.getElementById("dialogKicker");
+  const dialogBody = document.getElementById("dialogBody");
+  const dialogCloseBtn = document.getElementById("dialogCloseBtn");
+  const menuToggle = document.getElementById("menuToggle");
+  const menuClose = document.getElementById("menuClose");
+  const mobileNav = document.getElementById("mobileNav");
+  const copyEmailBtn = document.getElementById("copyEmailBtn");
+  const copyStatus = document.getElementById("copyStatus");
+  const scrollCue = document.getElementById("scrollCue");
 
-    // Social Links
-    const socialsBar = document.getElementById("socialsBar");
-    socialsBar.innerHTML = "";
-    (DATA.personal.socials || []).forEach(soc => {
-      const a = document.createElement("a");
-      a.className = "btn-comic";
-      a.href = soc.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = soc.name;
-      socialsBar.appendChild(a);
-    });
+  const portraitSupportedSlugs = new Set(["home", "fraudlens"]);
+  let lastTriggerEl = null;
+  let motionContext = null;
 
-    // Bottom Navigation Markers with Proportional Content Spacing
-    const CHAPTER_POSITIONS = {
-      hero: 0,
-      belief: 10.5,
-      craft: 19.5,
-      origin: 28.5,
-      works: 35.0,
-      philosophy: 77.0,
-      kanpur: 86.5,
-      contact: 100
+  function padIndex(num) {
+    return String(num).padStart(2, "0");
+  }
+
+  function formatTools(tools) {
+    return (tools || [])
+      .slice(0, 3)
+      .map((t) => escapeHtml(t))
+      .join('<span class="tool-sep" aria-hidden="true">/</span>');
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function buildProjectMarkup(project, index) {
+    const isFirst = index === 0;
+    const isLast = index === totalProjects - 1;
+    const prevProject = !isFirst ? projects[index - 1] : null;
+    const nextProject = !isLast ? projects[index + 1] : null;
+    const indexLabel = `${padIndex(index + 1)} / ${padIndex(totalProjects)}`;
+    const hasPortrait = portraitSupportedSlugs.has(project.slug);
+
+    const sourceTag = hasPortrait
+      ? `<source media="(max-aspect-ratio: 4/5)" data-srcset="assets/orbital/${escapeHtml(project.slug)}-portrait.webp" width="756" height="1344">`
+      : "";
+
+    return `
+      <section
+        class="scene scene-project${isFirst ? " is-first-project" : ""}"
+        id="${escapeHtml(project.id)}"
+        data-section="work"
+        data-project-id="${escapeHtml(project.id)}"
+        data-project-index="${index}"
+        aria-labelledby="title-${escapeHtml(project.id)}"
+      >
+        <picture class="scene-bg" aria-hidden="true">
+          ${sourceTag}
+          <img
+            data-src="assets/orbital/${escapeHtml(project.slug)}-wide.webp"
+            alt=""
+            width="1344"
+            height="756"
+            decoding="async"
+            class="scene-img${isFirst ? " scene-img--card" : ""}"
+          >
+        </picture>
+        <div class="scene-scrim" aria-hidden="true"></div>
+
+        <div class="scene-inner">
+          <div class="copy-column project-copy">
+            <p class="eyebrow project-eyebrow">
+              <span>SELECTED WORK</span>
+              <span class="project-index" aria-label="Project ${index + 1} of ${totalProjects}">${indexLabel}</span>
+            </p>
+            <h2 class="project-title" id="title-${escapeHtml(project.id)}">${escapeHtml(project.title)}</h2>
+            <p class="project-summary">${escapeHtml(project.summary)}</p>
+            <p class="project-tools">${formatTools(project.tools)}</p>
+            <div class="project-actions">
+              <button type="button" class="text-action" data-open-project="${escapeHtml(project.id)}">
+                <span>View project</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-nav" aria-label="Project navigation">
+          <button
+            type="button"
+            class="arrow-btn"
+            data-project-index="${index}"
+            data-project-step="-1"
+            aria-label="${prevProject ? `Previous project: ${escapeHtml(prevProject.title)}` : "Previous project (first project)"}"
+            ${isFirst ? 'disabled aria-disabled="true"' : ""}
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+          <button
+            type="button"
+            class="arrow-btn"
+            data-project-index="${index}"
+            data-project-step="1"
+            aria-label="${nextProject ? `Next project: ${escapeHtml(nextProject.title)}` : "Next project (last project)"}"
+            ${isLast ? 'disabled aria-disabled="true"' : ""}
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+    `;
+  }
+
+  function hydrateContent() {
+    const p = DATA.personal || {};
+    const setText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el && text) el.textContent = text;
     };
 
-    rulerMarkers.innerHTML = "";
-    (DATA.chapters || []).forEach(chap => {
-      const btn = document.createElement("button");
-      btn.className = "ruler-marker-btn" + (chap.id === "hero" ? " active" : "");
-      btn.dataset.jump = chap.id;
-      btn.textContent = chap.label;
-      btn.title = chap.title;
-      const pos = CHAPTER_POSITIONS[chap.id] ?? 0;
-      btn.style.left = pos + "%";
-      rulerMarkers.appendChild(btn);
-    });
+    setText("heroRole", p.role);
+    setText("heroTitle", p.name);
+    setText("heroSentence", p.heroSentence);
+    setText("heroCtaLabel", p.ctaLabel);
 
-    // Initialize Works Tabs & Projects Carousel
-    initWorksTabs();
-    renderProjects("all");
-  }
+    if (projectsContainer && moreProjectsContainer) {
+      projectsContainer.innerHTML = buildProjectMarkup(projects[0], 0);
+      moreProjectsContainer.innerHTML = projects
+        .slice(1)
+        .map((proj, idx) => buildProjectMarkup(proj, idx + 1))
+        .join("");
+    }
 
-  // 3. Dynamic Category Tabs & Nesil Noble Horizontal Track
-  function initWorksTabs() {
-    if (!worksTabs) return;
-    worksTabs.innerHTML = "";
-    const allProjects = DATA.projects || [];
+    if (DATA.about) {
+      setText("aboutKicker", DATA.about.kicker);
+      setText("aboutTitle", DATA.about.headline);
+      setText("aboutOpener", DATA.about.opener);
+      setText("aboutStory", DATA.about.story);
+    }
 
-    const categories = ["All"];
-    allProjects.forEach(p => {
-      if (p.tab && !categories.includes(p.tab)) {
-        categories.push(p.tab);
+    if (DATA.skills) {
+      setText("skillsKicker", DATA.skills.kicker);
+      setText("skillsTitle", DATA.skills.headline);
+      setText("skillsSummary", DATA.skills.summary);
+
+      const skillsList = document.getElementById("skillsGroupsList");
+      if (skillsList && Array.isArray(DATA.skills.groups)) {
+        skillsList.innerHTML = DATA.skills.groups
+          .map((group) => {
+            const links = (group.projects || [])
+              .map(
+                (proj) =>
+                  `<a href="#${escapeHtml(proj.id)}" class="inline-project-link">${escapeHtml(proj.title)}</a>`
+              )
+              .join('<span aria-hidden="true">·</span>');
+            return `
+              <li class="skills-outcome-item">
+                <span class="skills-group-name">${escapeHtml(group.title)}</span>
+                <span class="skills-group-tools">${escapeHtml((group.tools || []).join(", "))}</span>
+                <span class="skills-group-links">${links}</span>
+              </li>
+            `;
+          })
+          .join("");
       }
-    });
+    }
 
-    categories.forEach(cat => {
-      const btn = document.createElement("button");
-      btn.className = "tab-btn" + (cat === "All" ? " active" : "");
-      btn.dataset.filter = cat;
-      const count = cat === "All" ? allProjects.length : allProjects.filter(p => p.tab === cat).length;
-      btn.textContent = `${cat} (${count})`;
-      btn.setAttribute("role", "tab");
-      worksTabs.appendChild(btn);
-
-      btn.addEventListener("click", () => {
-        worksTabs.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-
-        if (cat === "All") {
-          jumpToScene("works", 0.15);
-        } else {
-          const cardIndex = allProjects.findIndex(p => p.tab === cat);
-          if (cardIndex !== -1) {
-            jumpToProjectCard(cardIndex, allProjects.length);
-          }
-        }
-      });
-    });
-  }
-
-  function renderProjects() {
-    if (!projectsGrid) return;
-    projectsGrid.innerHTML = "";
-    const list = DATA.projects || [];
-
-    list.forEach((p, idx) => {
-      const card = document.createElement("article");
-      card.className = "project-card";
-      card.dataset.id = p.id;
-
-      card.innerHTML = `
-        <div>
-          <div class="project-card-header">
-            <div class="project-title-meta">
-              <span class="project-num">ISSUE 0${idx + 1}</span>
-              <span class="project-tag" style="background:${p.accent}">${p.tab}</span>
-            </div>
-            <span class="project-status">● ${p.status}</span>
-          </div>
-
-          <div class="project-cover-art" style="border-bottom: 3.5px solid ${p.accent}">
-            <div class="cover-schematic-bg"></div>
-            <div class="cover-content">
-              <div class="cover-badge">${p.tab === 'Fraud AI' ? '🛡️ FRAUD INTELLIGENCE' : p.tab === 'Human AI' ? '🧠 MULTIMODAL EMOTION' : p.tab === 'GenAI' ? '⚡ VISION LLM' : p.tab === 'RecSys' ? '🎬 HYBRID RECOMMENDER' : p.tab === 'Healthcare AI' ? '❤️ CLINICAL PREDICTOR' : '⏱️ FOCUS CADENCE'}</div>
-              <div class="cover-lead-title">${p.title}</div>
-              <div class="cover-lead-subtitle">${p.tagline}</div>
-            </div>
-          </div>
-
-          <div class="project-body" style="margin-top: 10px;">
-            <div class="project-before-quote">"${p.beforeQuote}"</div>
-            <div class="project-after-quote">"${p.afterQuote}"</div>
-            <p class="project-summary">${p.description}</p>
-          </div>
-        </div>
-
-        <div class="project-card-bottom">
-          <div class="project-stack">
-            ${p.stack.map(s => `<span class="stack-pill">${s}</span>`).join("")}
-          </div>
-          <div class="card-footer">
-            <span class="open-case-btn">Read Case Study →</span>
-          </div>
-        </div>
-      `;
-
-      card.addEventListener("click", () => openCaseStudy(p));
-      projectsGrid.appendChild(card);
-    });
-
-    if (window.ScrollTrigger) {
-      ScrollTrigger.refresh();
+    if (DATA.contact) {
+      setText("contactKicker", DATA.contact.kicker);
+      setText("contactTitle", DATA.contact.headline);
+      setText("contactBody", DATA.contact.body);
+      const emailLink = document.getElementById("contactEmailLink");
+      if (emailLink && DATA.contact.email) {
+        emailLink.href = `mailto:${DATA.contact.email}`;
+        emailLink.textContent = DATA.contact.email;
+      }
     }
   }
 
-  const SCENE_TARGETS = {
-    hero: 0.0,
-    belief: 0.105,
-    craft: 0.195,
-    origin: 0.285,
-    works: 0.350,
-    philosophy: 0.770,
-    kanpur: 0.865,
-    contact: 0.955
-  };
+  /* =========================================================================
+     ACCESSIBLE NATIVE DIALOGS (CASE STUDIES, DOSSIER, FULL SKILLS)
+     ========================================================================= */
+  function openDialog(kicker, title, html, triggerEl) {
+    if (!detailDialog || !dialogBody) return;
+    lastTriggerEl = triggerEl || document.activeElement;
+    if (dialogKicker) dialogKicker.textContent = kicker;
 
-  function jumpToScene(key) {
-    const targetProgress = SCENE_TARGETS[key] !== undefined ? SCENE_TARGETS[key] : 0;
-    jumpToProgress(targetProgress);
-  }
+    dialogBody.innerHTML = `
+      <h3 class="dialog-title" id="dialogTitle">${escapeHtml(title)}</h3>
+      ${html}
+    `;
 
-  function jumpToProjectCard(cardIndex, totalCards) {
-    // Works track scrub runs from progress 0.354 to 0.708 (span: 0.354)
-    const startScrubProgress = 0.354;
-    const scrubProgressSpan = 0.354;
-    const frac = totalCards > 1 ? cardIndex / (totalCards - 1) : 0;
-    const targetProgress = Math.min(0.72, startScrubProgress + frac * scrubProgressSpan);
-    jumpToProgress(targetProgress);
-  }
-
-  function jumpToProgress(targetProgress) {
-    const scrollSpace = document.getElementById("scrollSpace");
-    if (!scrollSpace) return;
-    const scrollDistance = scrollSpace.offsetHeight - window.innerHeight;
-    const targetY = targetProgress * scrollDistance;
-    if (lenis) {
-      lenis.scrollTo(targetY, { duration: 1.4 });
+    if (typeof detailDialog.showModal === "function") {
+      if (!detailDialog.open) detailDialog.showModal();
     } else {
-      window.scrollTo({ top: targetY, behavior: "smooth" });
+      detailDialog.setAttribute("open", "");
+    }
+    dialogBody.scrollTop = 0;
+    if (dialogCloseBtn) dialogCloseBtn.focus();
+  }
+
+  function closeDialog() {
+    if (!detailDialog) return;
+    if (typeof detailDialog.close === "function" && detailDialog.open) {
+      detailDialog.close();
+    } else {
+      detailDialog.removeAttribute("open");
     }
   }
 
-  // 4. In-Situ Case Study Drawer
-  function onDrawerWheel(e) {
-    e.stopPropagation();
-  }
+  function openProjectDialog(projectId, triggerEl) {
+    const idx = projects.findIndex((item) => item.id === projectId);
+    if (idx === -1) return;
+    const proj = projects[idx];
+    const indexLabel = `${padIndex(idx + 1)} / ${padIndex(totalProjects)}`;
 
-  function openCaseStudy(project) {
-    drawerContent.innerHTML = `
-      <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
-        <span class="project-tag" style="background:${project.accent}; font-size:12px; padding:3px 10px;">${project.tab}</span>
-        <span style="font-family:var(--font-mono); font-size:12px; font-weight:700;">${project.status}</span>
+    const linksHtml = [
+      proj.demoUrl
+        ? `<a href="${escapeHtml(proj.demoUrl)}" target="_blank" rel="noopener noreferrer" class="dialog-link-primary">Open live demo <span aria-hidden="true">↗</span></a>`
+        : "",
+      proj.githubUrl
+        ? `<a href="${escapeHtml(proj.githubUrl)}" target="_blank" rel="noopener noreferrer" class="dialog-link-secondary">View source on GitHub <span aria-hidden="true">↗</span></a>`
+        : ""
+    ]
+      .filter(Boolean)
+      .join("");
+
+    const bodyHtml = `
+      <p class="dialog-subtitle">${escapeHtml(proj.subtitle)} · ${escapeHtml(proj.status)}</p>
+      <p class="dialog-meta-line">${escapeHtml((proj.tools || []).join("  /  "))}</p>
+
+      <div class="dialog-block">
+        <span class="dialog-block-label">Role</span>
+        <p>${escapeHtml(proj.role)}</p>
       </div>
-      <h2 style="font-family:var(--font-display); font-size: clamp(28px, 3.5vw, 42px); font-weight:900; line-height:1.1; margin-top:8px;">
-        ${project.title}
-      </h2>
-      <p style="font-size:16px; font-weight:600; color:var(--ink-soft);">${project.tagline}</p>
 
-      <div class="comic-box" style="margin-top:16px; border-left: 5px solid ${project.accent};">
-        <div class="comic-kicker">THE PROBLEM</div>
-        <p style="font-size:15px; color:var(--ink);">${project.problem}</p>
+      <div class="dialog-block">
+        <span class="dialog-block-label">Problem</span>
+        <p>${escapeHtml(proj.problem)}</p>
       </div>
 
-      <div class="comic-box" style="margin-top:14px; border-left: 5px solid var(--accent-teal);">
-        <div class="comic-kicker" style="color:var(--accent-teal)">THE SOLUTION</div>
-        <p style="font-size:15px; color:var(--ink);">${project.solution}</p>
+      <div class="dialog-block">
+        <span class="dialog-block-label">Approach</span>
+        <p>${escapeHtml(proj.approach)}</p>
       </div>
 
-      <div style="margin-top:16px;">
-        <h4 style="font-family:var(--font-display); font-size:16px; font-weight:700; margin-bottom:8px;">Key Engineering Highlights</h4>
-        <ul style="list-style:none; display:flex; flex-direction:column; gap:8px;">
-          ${project.highlights.map(h => `
-            <li style="display:flex; align-items:flex-start; gap:8px; font-size:14.5px;">
-              <span style="color:var(--accent-terracotta); font-weight:900;">✦</span>
-              <span>${h}</span>
-            </li>
-          `).join("")}
+      <div class="dialog-block">
+        <span class="dialog-block-label">Verified Evidence</span>
+        <p class="dialog-note">${escapeHtml(proj.dataset)}</p>
+        <ul class="dialog-list">
+          ${(proj.evidence || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
         </ul>
       </div>
 
-      <div style="margin-top:22px; padding-top:16px; border-top:2px dashed rgba(24,23,28,0.2); display:flex; flex-wrap:wrap; gap:12px;">
-        ${project.demoUrl ? `<a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="btn-comic solid">🚀 Launch Live App ↗</a>` : ''}
-        ${project.githubUrl ? `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn-comic">📂 View Repository ↗</a>` : ''}
+      <div class="dialog-block">
+        <span class="dialog-block-label">What You Can Do</span>
+        <p>${escapeHtml(proj.userAction)}</p>
+        ${proj.demoNote ? `<p class="dialog-note">${escapeHtml(proj.demoNote)}</p>` : ""}
+      </div>
+
+      <div class="dialog-links">${linksHtml}</div>
+    `;
+
+    openDialog(`SELECTED WORK · ${indexLabel}`, proj.title, bodyHtml, triggerEl);
+  }
+
+  function openDossierDialog(triggerEl) {
+    const about = DATA.about || {};
+    const eduHtml = (about.education || [])
+      .map(
+        (e) => `
+        <div class="dossier-row">
+          <div>
+            <strong>${escapeHtml(e.degree)}</strong>
+            <p class="dialog-note">${escapeHtml(e.institution)}</p>
+          </div>
+          <div class="dossier-row-meta">
+            <div>${escapeHtml(e.period)}</div>
+            <div>${escapeHtml(e.score)}</div>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    const certHtml = (about.certifications || [])
+      .map(
+        (c) => `
+        <div class="dossier-row">
+          <div>
+            <strong>${escapeHtml(c.title)}</strong>
+            <p class="dialog-note">${escapeHtml(c.issuer)}</p>
+          </div>
+          <div class="dossier-row-meta">${escapeHtml(c.badge)}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    const bodyHtml = `
+      <p class="dialog-subtitle">${escapeHtml(DATA.personal.location)}</p>
+
+      <div class="dialog-block">
+        <span class="dialog-block-label">${escapeHtml(about.philosophyTitle || "Engineering Philosophy")}</span>
+        <p>${escapeHtml(about.philosophyBody)}</p>
+        <p class="dialog-note">${escapeHtml(about.kanpurNote)}</p>
+      </div>
+
+      <div class="dialog-block">
+        <span class="dialog-block-label">Education</span>
+        ${eduHtml}
+      </div>
+
+      <div class="dialog-block">
+        <span class="dialog-block-label">Verified Certifications</span>
+        ${certHtml}
       </div>
     `;
 
-    // 1. Pause Lenis smooth scroll so background does not scrub
-    if (lenis && typeof lenis.stop === "function") {
-      lenis.stop();
-    } else if (window.__lenis && typeof window.__lenis.stop === "function") {
-      window.__lenis.stop();
-    }
-
-    // 2. Set overflow-y: auto on drawer inner content container
-    drawerContent.style.overflowY = "auto";
-    if (drawerPanel) drawerPanel.style.overflowY = "auto";
-
-    // 3. Stop wheel / touch scroll events from bubbling up to Lenis
-    caseDrawer.addEventListener("wheel", onDrawerWheel, { passive: false });
-    caseDrawer.addEventListener("touchmove", onDrawerWheel, { passive: false });
-
-    caseDrawer.classList.add("open");
-    caseDrawer.setAttribute("aria-hidden", "false");
-    drawerContent.scrollTop = 0;
-    if (drawerPanel) drawerPanel.scrollTop = 0;
+    openDialog("ABOUT · DOSSIER", "Parth Saxena", bodyHtml, triggerEl);
   }
 
-  // 4b. Technical Dossier (Skills, Education, Certifications)
-  function openDossierModal() {
-    const skills = DATA.skills || {};
-    const edu = DATA.education || [];
-    const certs = DATA.certifications || [];
-
-    drawerContent.innerHTML = `
-      <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
-        <span class="project-tag" style="background:#0A6FC2; font-size:12px; padding:3px 10px;">ENGINEER DOSSIER</span>
-        <span style="font-family:var(--font-mono); font-size:12px; font-weight:700;">Parth Saxena · AI/ML Systems</span>
-      </div>
-      <h2 style="font-family:var(--font-display); font-size: clamp(28px, 3.5vw, 40px); font-weight:900; line-height:1.1; margin-top:8px;">
-        Technical Specs & Credentials
-      </h2>
-      <p style="font-size:15px; font-weight:600; color:var(--ink-soft);">
-        Deep-dive capabilities, academic trajectory, and certified skill proficiencies.
-      </p>
-
-      <!-- Technical Skills Grid -->
-      <div style="margin-top:16px;">
-        <div class="comic-kicker" style="color:var(--accent-terracotta);">✦ TECHNICAL ARSENAL</div>
-        <div class="dossier-grid">
-          ${Object.entries(skills).map(([category, items]) => `
-            <div class="dossier-card">
-              <h4>${category}</h4>
-              <div class="dossier-tags">
-                ${items.map(skill => `<span class="dossier-pill">${skill}</span>`).join("")}
-              </div>
-            </div>
-          `).join("")}
+  function openSkillsDialog(triggerEl) {
+    const arsenal = (DATA.skills && DATA.skills.fullArsenal) || {};
+    const blocks = Object.entries(arsenal)
+      .map(
+        ([category, items]) => `
+        <div class="dialog-block">
+          <span class="dialog-block-label">${escapeHtml(category)}</span>
+          <p>${escapeHtml((items || []).join(" · "))}</p>
         </div>
-      </div>
+      `
+      )
+      .join("");
 
-      <!-- Education Timeline -->
-      <div class="comic-box" style="margin-top:20px; border-left: 5px solid var(--accent-gold);">
-        <div class="comic-kicker">🎓 ACADEMIC BACKGROUND</div>
-        <div>
-          ${edu.map(e => `
-            <div class="edu-item">
-              <div>
-                <strong style="font-family:var(--font-display); font-size:14.5px; color:var(--ink);">${e.degree}</strong>
-                <p style="font-size:13px; color:var(--ink-soft);">${e.institution}</p>
-              </div>
-              <div style="text-align:right;">
-                <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--accent-terracotta);">${e.period}</span>
-                <p style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--accent-teal);">${e.score}</p>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-
-      <!-- Certifications -->
-      <div class="comic-box" style="margin-top:16px; border-left: 5px solid var(--accent-teal);">
-        <div class="comic-kicker" style="color:var(--accent-teal);">🏆 VERIFIED CERTIFICATIONS</div>
-        <div>
-          ${certs.map(c => `
-            <div class="cert-item">
-              <div>
-                <strong style="font-size:14px; color:var(--ink);">${c.title}</strong>
-                <p style="font-size:12.5px; color:var(--ink-soft);">→ ${c.issuer}</p>
-              </div>
-              <span class="project-tag" style="background:var(--ink); font-size:10px;">${c.badge}</span>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-
-      <!-- Quick Action Buttons -->
-      <div style="margin-top:22px; padding-top:16px; border-top:2px dashed rgba(24,23,28,0.2); display:flex; flex-wrap:wrap; gap:12px;">
-        <a href="mailto:${DATA.personal.email}" class="btn-comic solid">✉️ Get in Touch (Email)</a>
-        <a href="${(DATA.personal.socials && DATA.personal.socials[0]) ? DATA.personal.socials[0].url : 'https://github.com/Kris-Zar'}" target="_blank" rel="noopener noreferrer" class="btn-comic">📂 GitHub Profile ↗</a>
-      </div>
-    `;
-
-    // 1. Pause Lenis smooth scroll so background does not scrub
-    if (lenis && typeof lenis.stop === "function") {
-      lenis.stop();
-    } else if (window.__lenis && typeof window.__lenis.stop === "function") {
-      window.__lenis.stop();
-    }
-
-    drawerContent.style.overflowY = "auto";
-    if (drawerPanel) drawerPanel.style.overflowY = "auto";
-
-    caseDrawer.addEventListener("wheel", onDrawerWheel, { passive: false });
-    caseDrawer.addEventListener("touchmove", onDrawerWheel, { passive: false });
-
-    caseDrawer.classList.add("open");
-    caseDrawer.setAttribute("aria-hidden", "false");
-    drawerContent.scrollTop = 0;
-    if (drawerPanel) drawerPanel.scrollTop = 0;
+    openDialog("SKILLS · FULL STACK", "Technical Capabilities", blocks, triggerEl);
   }
 
-  function closeCaseStudy() {
-    caseDrawer.classList.remove("open");
-    caseDrawer.setAttribute("aria-hidden", "true");
-
-    // Remove wheel event listener from the drawer
-    caseDrawer.removeEventListener("wheel", onDrawerWheel);
-    caseDrawer.removeEventListener("touchmove", onDrawerWheel);
-
-    // Resume Lenis smooth scroll
-    if (lenis && typeof lenis.start === "function") {
-      lenis.start();
-    } else if (window.__lenis && typeof window.__lenis.start === "function") {
-      window.__lenis.start();
-    }
+  /* =========================================================================
+     MOBILE NAVIGATION & ACCESSIBLE FOCUS MANAGEMENT
+     ========================================================================= */
+  function openMobileMenu() {
+    if (!mobileNav || !menuToggle) return;
+    mobileNav.hidden = false;
+    menuToggle.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    if (menuClose) menuClose.focus();
   }
 
-  drawerCloseBtn.addEventListener("click", closeCaseStudy);
-
-  caseDrawer.addEventListener("click", (e) => {
-    if (e.target === caseDrawer) {
-      closeCaseStudy();
-    }
-  });
-
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && caseDrawer.classList.contains("open")) {
-      closeCaseStudy();
-    }
-  });
-
-  // 5. Canvas Floating Comic Dust Specks
-  let dctx = dustCanvas.getContext("2d");
-  let dw = 0, dh = 0;
-  let particles = [];
-
-  function resizeDust() {
-    dw = stage.clientWidth;
-    dh = stage.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    dustCanvas.width = dw * dpr;
-    dustCanvas.height = dh * dpr;
-    dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const count = Math.min(65, Math.floor((dw * dh) / 18000));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * dw,
-      y: Math.random() * dh,
-      r: 0.8 + Math.random() * 1.8,
-      vy: 0.15 + Math.random() * 0.35,
-      sway: Math.random() * Math.PI * 2,
-      opacity: 0.2 + Math.random() * 0.5
-    }));
+  function closeMobileMenu(restoreFocus = true) {
+    if (!mobileNav || !menuToggle) return;
+    mobileNav.hidden = true;
+    menuToggle.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+    if (restoreFocus) menuToggle.focus();
   }
 
-  // 6. Character Interactive Pupil Tracking
-  const pupilL = document.getElementById("pupil-l");
-  const pupilR = document.getElementById("pupil-r");
-  let eyeMoveL = null, eyeMoveR = null;
+  /* =========================================================================
+     NAVIGATION TARGETS, LEGACY HASH MAPPING & SCROLL CHOREOGRAPHY
+     ========================================================================= */
+  const LEGACY_HASH_MAP = {
+    "#hero": "#home",
+    "#scene-hero": "#home",
+    "#belief": "#about",
+    "#scene-belief": "#about",
+    "#craft": "#skills",
+    "#scene-craft": "#skills",
+    "#origin": "#about",
+    "#scene-origin": "#about",
+    "#works": "#work",
+    "#scene-works": "#work",
+    "#philosophy": "#about",
+    "#scene-philosophy": "#about",
+    "#kanpur": "#about",
+    "#scene-kanpur": "#about",
+    "#signal": "#contact",
+    "#scene-contact": "#contact"
+  };
 
-  if (window.gsap && pupilL && pupilR) {
-    eyeMoveL = {
-      x: gsap.quickTo(pupilL, "x", { duration: 0.35, ease: "power2.out" }),
-      y: gsap.quickTo(pupilL, "y", { duration: 0.35, ease: "power2.out" })
-    };
-    eyeMoveR = {
-      x: gsap.quickTo(pupilR, "x", { duration: 0.35, ease: "power2.out" }),
-      y: gsap.quickTo(pupilR, "y", { duration: 0.35, ease: "power2.out" })
-    };
+  function normalizeHash(rawHash) {
+    if (!rawHash) return "";
+    const lower = rawHash.toLowerCase();
+    if (LEGACY_HASH_MAP[lower]) return LEGACY_HASH_MAP[lower];
+    if (lower.startsWith("#work/")) {
+      return "#" + lower.slice(6);
+    }
+    return lower;
+  }
 
-    window.addEventListener("pointermove", (e) => {
-      const rectL = pupilL.getBoundingClientRect();
-      const rectR = pupilR.getBoundingClientRect();
+  function getOpeningSettleY() {
+    if (!openingStage) return 0;
+    const travel = openingStage.offsetHeight - window.innerHeight;
+    return openingStage.offsetTop + Math.max(0, travel);
+  }
 
-      const dxL = e.clientX - (rectL.left + rectL.width / 2);
-      const dyL = e.clientY - (rectL.top + rectL.height / 2);
-      const distL = Math.hypot(dxL, dyL) || 1;
-      const moveLimit = 4.5;
-      const kL = Math.min(1, distL / 260);
-
-      eyeMoveL.x((dxL / distL) * moveLimit * kL);
-      eyeMoveL.y((dyL / distL) * (moveLimit * 0.6) * kL);
-
-      const dxR = e.clientX - (rectR.left + rectR.width / 2);
-      const dyR = e.clientY - (rectR.top + rectR.height / 2);
-      const distR = Math.hypot(dxR, dyR) || 1;
-      const kR = Math.min(1, distR / 260);
-
-      eyeMoveR.x((dxR / distR) * moveLimit * kR);
-      eyeMoveR.y((dyR / distR) * (moveLimit * 0.6) * kR);
+  function promoteSceneMedia(sceneEl) {
+    if (!sceneEl) return;
+    sceneEl.querySelectorAll("source[data-srcset]").forEach((source) => {
+      source.setAttribute("srcset", source.getAttribute("data-srcset"));
+      source.removeAttribute("data-srcset");
     });
-
-    document.documentElement.addEventListener("pointerleave", () => {
-      eyeMoveL.x(0);
-      eyeMoveL.y(0);
-      eyeMoveR.x(0);
-      eyeMoveR.y(0);
+    sceneEl.querySelectorAll("img[data-src]").forEach((img) => {
+      img.setAttribute("src", img.getAttribute("data-src"));
+      img.removeAttribute("data-src");
     });
   }
 
-  // 7. Initialize Lenis Smooth Scroll
-  if (typeof Lenis !== "undefined") {
-    lenis = new Lenis({
-      lerp: 0.085,
-      wheelMultiplier: 0.95,
-      smoothTouch: false
+  function setupLazyScenes() {
+    const scenes = Array.from(document.querySelectorAll(".scene:not(.scene-hero)"));
+    if (!("IntersectionObserver" in window)) {
+      scenes.forEach(promoteSceneMedia);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            promoteSceneMedia(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "55% 0px 55% 0px" }
+    );
+
+    scenes.forEach((sec) => {
+      if (!sec.classList.contains("is-first-project")) {
+        observer.observe(sec);
+      }
     });
-    window.__lenis = lenis;
+
+    const firstProject = document.querySelector(".is-first-project");
+    if (firstProject) {
+      const triggerFirstProjectLoad = () => {
+        promoteSceneMedia(firstProject);
+        if (moreProjectsContainer && moreProjectsContainer.firstElementChild) {
+          promoteSceneMedia(moreProjectsContainer.firstElementChild);
+        }
+        window.removeEventListener("scroll", onFirstScroll);
+        window.removeEventListener("wheel", triggerFirstProjectLoad);
+        window.removeEventListener("touchstart", triggerFirstProjectLoad);
+        window.removeEventListener("keydown", triggerFirstProjectLoad);
+      };
+      const onFirstScroll = () => {
+        if (window.scrollY > 4) triggerFirstProjectLoad();
+      };
+      window.addEventListener("scroll", onFirstScroll, { passive: true });
+      window.addEventListener("wheel", triggerFirstProjectLoad, { once: true, passive: true });
+      window.addEventListener("touchstart", triggerFirstProjectLoad, { once: true, passive: true });
+      window.addEventListener("keydown", triggerFirstProjectLoad, { once: true, passive: true });
+    }
+  }
+
+  function getTargetScrollY(hash) {
+    const normalized = normalizeHash(hash);
+    if (!normalized || normalized === "#home") return 0;
+
+    if (
+      document.documentElement.classList.contains("has-orbital-motion") &&
+      (normalized === "#work" || normalized === `#${projects[0].id}`)
+    ) {
+      return getOpeningSettleY();
+    }
+
+    const target = document.querySelector(normalized);
+    if (!target) return null;
+    return target.getBoundingClientRect().top + window.scrollY;
+  }
+
+  function jumpToHash(hash, { updateHistory = true, focusTarget = true } = {}) {
+    const normalized = normalizeHash(hash);
+    const y = getTargetScrollY(normalized);
+    if (y === null) return false;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: y,
+      behavior: prefersReduced ? "auto" : "instant"
+    });
 
     if (window.ScrollTrigger) {
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
-      gsap.ticker.lagSmoothing(0);
+      window.ScrollTrigger.refresh();
     }
+
+    if (updateHistory && normalized && window.location.hash !== normalized) {
+      try {
+        history.replaceState(null, "", normalized);
+      } catch (_) {
+        // Ignore history restriction on file://
+      }
+    }
+
+    const targetElForMedia =
+      normalized === "#work"
+        ? document.getElementById(projects[0].id)
+        : document.querySelector(normalized);
+    if (targetElForMedia) {
+      promoteSceneMedia(targetElForMedia);
+      if (targetElForMedia.nextElementSibling && targetElForMedia.nextElementSibling.classList.contains("scene")) {
+        promoteSceneMedia(targetElForMedia.nextElementSibling);
+      }
+    }
+
+    if (focusTarget) {
+      const targetEl =
+        normalized === "#work"
+          ? document.getElementById(projects[0].id)
+          : document.querySelector(normalized);
+      if (targetEl) {
+        const heading = targetEl.querySelector("h1, h2") || targetEl;
+        if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
+    }
+
+    updateActiveNavFromScroll();
+    return true;
   }
 
-  // 8. Master GSAP Scrubbed Timeline
-  function initMasterTimeline() {
-    if (!window.gsap || !window.ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
+  function setActiveNav(sectionKey) {
+    document.querySelectorAll(".nav-link").forEach((link) => {
+      if (link.dataset.nav === sectionKey) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
 
-    const masterTL = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: "#scrollSpace",
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 1,
-        onUpdate: (self) => {
-          // Update Bottom Ruler Progress Indicator
-          if (rulerHead) {
-            rulerHead.style.left = (self.progress * 100) + "%";
+  function updateActiveNavFromScroll() {
+    const midY = window.scrollY + window.innerHeight * 0.45;
+    const isDesktopMotion = document.documentElement.classList.contains("has-orbital-motion");
+
+    if (isDesktopMotion && openingStage) {
+      const settlePoint = openingStage.offsetTop + (openingStage.offsetHeight - window.innerHeight) * 0.55;
+      if (window.scrollY < settlePoint) {
+        setActiveNav("");
+        return;
+      }
+      if (window.scrollY < openingStage.offsetTop + openingStage.offsetHeight) {
+        setActiveNav("work");
+        return;
+      }
+    }
+
+    const sections = Array.from(document.querySelectorAll("section[data-section]"));
+    let activeSection = "";
+    for (const sec of sections) {
+      const top = sec.offsetTop;
+      const bottom = top + sec.offsetHeight;
+      if (midY >= top && midY < bottom) {
+        activeSection = sec.dataset.section;
+        break;
+      }
+    }
+    if (activeSection === "home") activeSection = "";
+    setActiveNav(activeSection);
+  }
+
+  /* =========================================================================
+     LA VIDA-INSPIRED SCROLL CHOREOGRAPHY (GSAP + SCROLLTRIGGER)
+     ========================================================================= */
+  function initMotion() {
+    if (motionContext) {
+      motionContext.revert();
+      motionContext = null;
+    }
+    document.documentElement.classList.remove("has-orbital-motion");
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isLowMemoryPhone =
+      navigator.deviceMemory && navigator.deviceMemory <= 2 && window.innerWidth <= 768;
+
+    if (prefersReduced || isLowMemoryPhone || !window.gsap || !window.ScrollTrigger) {
+      return;
+    }
+
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    const mm = window.gsap.matchMedia();
+    motionContext = mm;
+
+    mm.add("(min-width: 769px)", () => {
+      document.documentElement.classList.add("has-orbital-motion");
+      window.ScrollTrigger.refresh();
+
+      const heroImg = document.querySelector(".scene-img--hero");
+      const heroCopy = document.getElementById("heroCopy");
+      const firstProject = document.querySelector(".is-first-project");
+      const firstProjectImg = firstProject ? firstProject.querySelector(".scene-img--card") : null;
+      const firstProjectCopy = firstProject ? firstProject.querySelector(".project-copy") : null;
+      const firstProjectNav = firstProject ? firstProject.querySelector(".project-nav") : null;
+
+      if (openingStage && heroImg && heroCopy && firstProject && firstProjectImg && firstProjectCopy) {
+        window.gsap.set(firstProject, { autoAlpha: 0 });
+        window.gsap.set(firstProjectCopy, { autoAlpha: 0, y: 18 });
+        if (firstProjectNav) window.gsap.set(firstProjectNav, { autoAlpha: 0 });
+        window.gsap.set(firstProjectImg, { scale: 1.04 });
+
+        const openingTl = window.gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: openingStage,
+            start: "top top",
+            end: () => `+=${Math.max(200, openingStage.offsetHeight - window.innerHeight)}`,
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              firstProject.style.pointerEvents = self.progress >= 0.62 ? "auto" : "none";
+              if (self.progress >= 0.55) {
+                setActiveNav("work");
+              } else {
+                setActiveNav("");
+              }
+            }
           }
+        });
 
-          // Dynamically toggle active chapter button on ruler
-          const p = self.progress;
-          const activeId = 
-            p < 0.062 ? "hero" :
-            p < 0.150 ? "belief" :
-            p < 0.242 ? "craft" :
-            p < 0.333 ? "origin" :
-            p < 0.729 ? "works" :
-            p < 0.821 ? "philosophy" :
-            p < 0.917 ? "kanpur" : "contact";
+        openingTl
+          .to(scrollCue, { autoAlpha: 0, y: 10, duration: 0.16 }, 0)
+          .to(heroCopy, { autoAlpha: 0, y: -24, duration: 0.36 }, 0.04)
+          .to(heroImg, { scale: 1.07, duration: 0.68 }, 0)
+          .to(firstProject, { autoAlpha: 1, duration: 0.34 }, 0.42)
+          .to(firstProjectImg, { scale: 1, duration: 0.52 }, 0.42)
+          .to(firstProjectCopy, { autoAlpha: 1, y: 0, duration: 0.28 }, 0.64)
+          .to(firstProjectNav, { autoAlpha: 1, duration: 0.22 }, 0.72);
+      }
 
-          document.querySelectorAll(".ruler-marker-btn").forEach(btn => {
-            btn.classList.toggle("active", btn.dataset.jump === activeId);
-          });
+      // Subtle reversible drift & settle on subsequent scenes (never moves text while reading)
+      document.querySelectorAll(".scene:not(.scene-hero):not(.is-first-project)").forEach((sec) => {
+        const img = sec.querySelector(".scene-img");
+        const copy = sec.querySelector(".copy-column");
+        if (img) {
+          window.gsap.fromTo(
+            img,
+            { scale: 1.05 },
+            {
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sec,
+                start: "top bottom",
+                end: "top top",
+                scrub: 0.4
+              }
+            }
+          );
+        }
+        if (copy) {
+          window.gsap.fromTo(
+            copy,
+            { autoAlpha: 0.25, y: 18 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: sec,
+                start: "top 82%",
+                end: "top 35%",
+                scrub: true
+              }
+            }
+          );
+        }
+      });
+
+      return () => {
+        document.documentElement.classList.remove("has-orbital-motion");
+      };
+    });
+  }
+
+  /* =========================================================================
+     EVENT BINDINGS
+     ========================================================================= */
+  function bindEvents() {
+    document.addEventListener("click", (e) => {
+      const openProjBtn = e.target.closest("[data-open-project]");
+      if (openProjBtn) {
+        openProjectDialog(openProjBtn.dataset.openProject, openProjBtn);
+        return;
+      }
+
+      const stepBtn = e.target.closest("[data-project-step]");
+      if (stepBtn && !stepBtn.disabled) {
+        const currentIdx = Number(stepBtn.dataset.projectIndex || 0);
+        const step = Number(stepBtn.dataset.projectStep || 0);
+        const nextIdx = currentIdx + step;
+        if (nextIdx >= 0 && nextIdx < totalProjects) {
+          jumpToHash(`#${projects[nextIdx].id}`);
+        }
+        return;
+      }
+
+      const anchor = e.target.closest('a[href^="#"]');
+      if (anchor) {
+        const href = anchor.getAttribute("href");
+        if (href && href.length > 1) {
+          const handled = jumpToHash(href);
+          if (handled) {
+            e.preventDefault();
+            if (mobileNav && !mobileNav.hidden) {
+              closeMobileMenu(false);
+            }
+          }
         }
       }
     });
 
-    const S = masterTL;
-
-    // SCENE 0 -> SCENE 1: Dive through laptop terminal screen into the belief (0.0s to 1.5s)
-    S.addLabel("hero", 0)
-     .to("#scrollHint", { autoAlpha: 0, duration: 0.2 }, 0)
-     .to("#heroTextWrap", { y: -50, autoAlpha: 0, duration: 0.4 }, 0)
-     // Zoom desk SVG 24x specifically into the laptop screen center (x=550, y=182)
-     .to("#deskContainer", { scale: 24, transformOrigin: "78.6% 43.3%", duration: 1.1, ease: "power2.in" }, 0)
-     .to("#deskContainer", { autoAlpha: 0, duration: 0.2 }, 0.9)
-     // Concentric tunnel ring expansion originating from laptop screen
-     .fromTo("#tunnelStage", 
-       { autoAlpha: 0, scale: 0.4, transformOrigin: "78.6% 43.3%" }, 
-       { autoAlpha: 1, scale: 2.5, transformOrigin: "78.6% 43.3%", duration: 0.7 }, 0.4)
-     .to("#tunnelStage", { autoAlpha: 0, scale: 8, duration: 0.4 }, 1.0)
-     .to(stage, { "--stage-bg": "#1A2634", duration: 0.7 }, 0.5);
-
-    // SCENE 2: The Stance (1.5s to 3.6s) - Active center: ~2.5s (10.4%)
-    S.addLabel("belief", 1.5)
-     .set("#scene-hero", { autoAlpha: 0 }, 1.45)
-     .set("#scene-belief", { autoAlpha: 1, pointerEvents: "auto" }, 1.5)
-     .fromTo("#scene-belief .comic-box", 
-       { y: 40, scale: 0.94, autoAlpha: 0 }, 
-       { y: 0, scale: 1, autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 1.55)
-     .fromTo("#chiselStrike", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, 1.85)
-     .to("#scene-belief .comic-box", { y: -30, autoAlpha: 0, duration: 0.4 }, 3.2)
-     .to(stage, { "--stage-bg": "#2E4057", duration: 0.5 }, 3.1)
-     .set("#scene-belief", { autoAlpha: 0, pointerEvents: "none" }, 3.6);
-
-    // SCENE 3: What I Actually Do / The Craft (3.6s to 5.8s) - Active center: ~4.7s (19.6%)
-    S.addLabel("craft", 3.6)
-     .set("#scene-craft", { autoAlpha: 1, pointerEvents: "auto" }, 3.55)
-     .fromTo("#scene-craft .craft-left", { x: -45, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5 }, 3.65)
-     .fromTo("#scene-craft .pipeline-node", 
-       { x: 35, autoAlpha: 0 }, 
-       { x: 0, autoAlpha: 1, stagger: 0.14, duration: 0.45, ease: "back.out(1.4)" }, 3.8)
-     .to("#scene-craft", { y: -25, autoAlpha: 0, duration: 0.4 }, 5.4)
-     .to(stage, { "--stage-bg": "#3A2E39", duration: 0.5 }, 5.3)
-     .set("#scene-craft", { autoAlpha: 0, pointerEvents: "none" }, 5.8);
-
-    // SCENE 4: The Origin (5.8s to 8.0s) - Active center: ~6.9s (28.7%)
-    S.addLabel("origin", 5.8)
-     .set("#scene-origin", { autoAlpha: 1, pointerEvents: "auto" }, 5.75)
-     .fromTo("#scene-origin .comic-box", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 5.85)
-     .fromTo("#scene-origin .comic-panel", 
-       { y: 50, rotate: i => [-2, 0, 2][i % 3], autoAlpha: 0 }, 
-       { y: 0, rotate: 0, autoAlpha: 1, stagger: 0.12, duration: 0.5, ease: "power3.out" }, 6.0)
-     .to("#scene-origin", { scale: 0.95, autoAlpha: 0, duration: 0.4 }, 7.6)
-     .to(stage, { "--stage-bg": "#233142", duration: 0.5 }, 7.5)
-     .set("#scene-origin", { autoAlpha: 0, pointerEvents: "none" }, 8.0);
-
-    // SCENE 5: Selected Work (8.0s to 17.5s) - Active span: 33.3% to 72.9%
-    S.addLabel("works", 8.0)
-     .set("#track", { x: 0 }, 0)
-     .set("#scene-works", { autoAlpha: 1, pointerEvents: "auto" }, 7.95)
-     .fromTo("#scene-works .work-head", 
-       { y: 35, autoAlpha: 0 }, 
-       { y: 0, autoAlpha: 1, duration: 0.45, ease: "power2.out" }, 8.05)
-     .fromTo("#projectsGrid .project-card", 
-       { y: 45, autoAlpha: 0 }, 
-       { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 8.15)
-     // Horizontal film strip track scrub: smooth scroll across all 6 cards
-     .fromTo("#track", { x: 0 }, {
-       x: () => {
-         const track = document.getElementById("track");
-         const stageEl = document.getElementById("stage");
-         if (!track || !stageEl) return 0;
-         const totalScroll = track.scrollWidth - stageEl.clientWidth + 80;
-         return -Math.max(0, totalScroll);
-       },
-       duration: 8.5,
-       ease: "none",
-       immediateRender: false
-     }, 8.5)
-     // Graceful exit after full track has finished scrubbing
-     .to("#scene-works", { yPercent: -10, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 17.0)
-     .to(stage, { "--stage-bg": "#263859", duration: 0.5 }, 16.9)
-     .set("#scene-works", { autoAlpha: 0, pointerEvents: "none" }, 17.5);
-
-    // SCENE 6: The Philosophy (17.5s to 19.7s) - Active center: ~18.6s (77.5%)
-    S.addLabel("philosophy", 17.5)
-     .set("#scene-philosophy", { autoAlpha: 1, pointerEvents: "auto" }, 17.45)
-     .fromTo("#scene-philosophy .comic-box", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, 17.55)
-     .fromTo(".balance-scale-svg", { scale: 0.85, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.5)" }, 17.7)
-     .to("#scene-philosophy", { y: -25, autoAlpha: 0, duration: 0.4 }, 19.3)
-     .to(stage, { "--stage-bg": "#FAF7F0", duration: 0.5 }, 19.2)
-     .set("#scene-philosophy", { autoAlpha: 0, pointerEvents: "none" }, 19.7);
-
-    // SCENE 7: Based in Kanpur (19.7s to 22.0s) - Active center: ~20.8s (86.7%)
-    S.addLabel("kanpur", 19.7)
-     .set("#scene-kanpur", { autoAlpha: 1, pointerEvents: "auto" }, 19.65)
-     .fromTo("#scene-kanpur .kanpur-header", { x: -30, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.45 }, 19.75)
-     // Drive the Kanpur Vikram auto across the road
-     .fromTo("#kanpurAuto", { left: "-220px" }, { left: "115%", duration: 1.8, ease: "power1.inOut" }, 19.95)
-     // Wheel rotations with precise SVG axle origins
-     .fromTo("#autoWheelFront", { rotation: 0, svgOrigin: "180 120" }, { rotation: 1440, svgOrigin: "180 120", duration: 1.8 }, 19.95)
-     .fromTo("#autoWheelRear", { rotation: 0, svgOrigin: "65 120" }, { rotation: 1440, svgOrigin: "65 120", duration: 1.8 }, 19.95)
-     .to("#scene-kanpur", { autoAlpha: 0, duration: 0.35 }, 21.75)
-     .to(stage, { "--stage-bg": "#1E293B", duration: 0.5 }, 21.65)
-     .set("#scene-kanpur", { autoAlpha: 0, pointerEvents: "none" }, 22.0);
-
-    // SCENE 8: The Signal / Handover & Contact (22.0s to 24.0s) - Active center: ~23.0s (95.8%)
-    S.addLabel("contact", 22.0)
-     .set("#scene-contact", { autoAlpha: 1, pointerEvents: "auto" }, 21.95)
-     .fromTo("#scene-contact .comic-box", 
-       { scale: 0.9, autoAlpha: 0 }, 
-       { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.5)" }, 22.05)
-     // Reverse zoom cursor handover animation
-     .to(comicCursor, {
-       opacity: 1,
-       x: () => {
-         const btn = copyMailBtn.getBoundingClientRect();
-         const st = stage.getBoundingClientRect();
-         return (btn.left - st.left + btn.width * 0.85);
-       },
-       y: () => {
-         const btn = copyMailBtn.getBoundingClientRect();
-         const st = stage.getBoundingClientRect();
-         return (btn.top - st.top + btn.height * 0.5);
-       },
-       duration: 0.7,
-       ease: "power3.inOut"
-     }, 22.25)
-     .add(() => {
-       cursorPill.textContent = "Your turn";
-       cursorPill.style.background = "#D95338";
-     }, 22.7);
-
-    // Expose masterTL for card jumping
-    window.masterTL = masterTL;
-
-    // Ruler marker button jumps
-    document.querySelectorAll("[data-jump]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.jump;
-        jumpToScene(key);
+    if (scrollCue) {
+      scrollCue.addEventListener("click", () => {
+        jumpToHash("#work");
       });
-    });
-  }
+    }
 
-  // 9. Startup Selection Box Animation on Hero Title
-  function initHeroMarquee() {
-    if (!window.gsap) return;
-    const heroTitleBox = document.getElementById("heroTitleBox");
-    const nameEl = document.getElementById("heroName");
-    if (!heroTitleBox || !nameEl) return;
+    const openDossierBtn = document.getElementById("openDossierBtn");
+    if (openDossierBtn) {
+      openDossierBtn.addEventListener("click", () => openDossierDialog(openDossierBtn));
+    }
 
-    gsap.set(comicCursor, {
-      x: () => heroTitleBox.offsetLeft + heroTitleBox.offsetWidth + 80,
-      y: () => heroTitleBox.offsetTop + heroTitleBox.offsetHeight + 100,
-      opacity: 0
-    });
+    const openSkillsBtn = document.getElementById("openSkillsBtn");
+    if (openSkillsBtn) {
+      openSkillsBtn.addEventListener("click", () => openSkillsDialog(openSkillsBtn));
+    }
 
-    const introTL = gsap.timeline({ delay: 0.4 });
-    introTL
-      .fromTo(nameEl, { letterSpacing: "0.2em", opacity: 0 }, { letterSpacing: "-0.03em", opacity: 1, duration: 1.2, ease: "expo.out" })
-      .to(comicCursor, { opacity: 1, x: () => heroTitleBox.offsetLeft - 12, y: () => heroTitleBox.offsetTop - 6, duration: 0.8, ease: "power2.inOut" }, 0.6)
-      .to(selBox, { opacity: 1, duration: 0.1 }, 1.4)
-      .to(comicCursor, { x: () => heroTitleBox.offsetLeft + heroTitleBox.offsetWidth + 12, y: () => heroTitleBox.offsetTop + heroTitleBox.offsetHeight + 6, duration: 0.7, ease: "power2.inOut" }, 1.4)
-      .to(dimTag, { opacity: 1, duration: 0.3 }, 2.0)
-      .to(comicCursor, { opacity: 0, duration: 0.5 }, 2.5);
-  }
+    if (dialogCloseBtn) {
+      dialogCloseBtn.addEventListener("click", closeDialog);
+    }
 
-  // 10. Web Audio API Synth Honk for Kanpur Rickshaw
-  function setupHonk() {
-    if (!honkBtn) return;
-    honkBtn.addEventListener("click", () => {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+    if (detailDialog) {
+      detailDialog.addEventListener("click", (e) => {
+        if (e.target === detailDialog) closeDialog();
+      });
+      detailDialog.addEventListener("close", () => {
+        if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+          lastTriggerEl.focus();
+        }
+        lastTriggerEl = null;
+      });
+    }
 
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(420, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.18);
+    if (menuToggle) {
+      menuToggle.addEventListener("click", openMobileMenu);
+    }
+    if (menuClose) {
+      menuClose.addEventListener("click", () => closeMobileMenu(true));
+    }
 
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.2);
-
-        // Visual bounce on button
-        gsap.fromTo(honkBtn, { scale: 1.4 }, { scale: 1, duration: 0.3, ease: "back.out(2)" });
-      } catch (err) {
-        console.log("Audio not allowed yet", err);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && mobileNav && !mobileNav.hidden) {
+        closeMobileMenu(true);
       }
     });
-  }
 
-  // 11. Copy Email Interaction
-  copyMailBtn.addEventListener("click", () => {
-    const email = DATA.personal.email || "parth_saxena44@yahoo.com";
-    navigator.clipboard.writeText(email).then(() => {
-      const orig = copyMailBtn.innerHTML;
-      copyMailBtn.innerHTML = `<span>${email}</span> <span style="color:var(--accent-teal);">✓ Copied!</span>`;
-      setTimeout(() => { copyMailBtn.innerHTML = orig; }, 2200);
-    }).catch(() => {
-      window.location.href = `mailto:${email}`;
+    if (copyEmailBtn) {
+      copyEmailBtn.addEventListener("click", () => {
+        const email = (DATA.contact && DATA.contact.email) || DATA.personal.email;
+        if (!email) return;
+        const confirmCopy = () => {
+          copyEmailBtn.textContent = "Copied";
+          if (copyStatus) copyStatus.textContent = `Copied ${email} to clipboard`;
+          setTimeout(() => {
+            copyEmailBtn.textContent = "Copy email";
+          }, 2200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(confirmCopy).catch(() => {
+            window.location.href = `mailto:${email}`;
+          });
+        } else {
+          window.location.href = `mailto:${email}`;
+        }
+      });
+    }
+
+    window.addEventListener("scroll", updateActiveNavFromScroll, { passive: true });
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash) {
+        jumpToHash(window.location.hash, { updateHistory: false });
+      }
     });
-  });
 
-  // 11b. Technical Dossier Modal Triggers
-  const dossierBtn = document.getElementById("dossierBtn");
-  const navDossierBtn = document.getElementById("navDossierBtn");
-  if (dossierBtn) dossierBtn.addEventListener("click", openDossierModal);
-  if (navDossierBtn) navDossierBtn.addEventListener("click", openDossierModal);
-
-  // 12. Animation Loop (Dust specks + Velocity tilt)
-  function renderLoop() {
-    dctx.clearRect(0, 0, dw, dh);
-    const scrollVel = lenis ? (lenis.velocity || 0) * 0.08 : 0;
-
-    for (let p of particles) {
-      p.sway += 0.015;
-      p.y -= (p.vy + scrollVel);
-      p.x += Math.sin(p.sway) * 0.25;
-
-      if (p.y < -5) { p.y = dh + 5; p.x = Math.random() * dw; }
-      if (p.y > dh + 5) { p.y = -5; p.x = Math.random() * dw; }
-
-      dctx.fillStyle = `rgba(24, 23, 28, ${p.opacity.toFixed(2)})`;
-      dctx.beginPath();
-      dctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      dctx.fill();
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (typeof reducedMotionQuery.addEventListener === "function") {
+      reducedMotionQuery.addEventListener("change", () => {
+        initMotion();
+        updateActiveNavFromScroll();
+      });
     }
-
-    requestAnimationFrame(renderLoop);
   }
 
-  // 13. Sound Ambience Toggle
-  let audioPlaying = false;
-  soundBtn.addEventListener("click", () => {
-    audioPlaying = !audioPlaying;
-    soundBtn.classList.toggle("playing", audioPlaying);
-    soundLabel.textContent = audioPlaying ? "Sound On" : "Sound Off";
-    
-    // Play subtle synthetic white noise or lo-fi filter if audio element is silent
-    const audioEl = document.getElementById("ambientAudio");
-    if (audioPlaying) {
-      audioEl.play().catch(() => {});
+  function init() {
+    hydrateContent();
+    setupLazyScenes();
+    bindEvents();
+    initMotion();
+
+    if (window.location.hash) {
+      requestAnimationFrame(() => {
+        jumpToHash(window.location.hash, { updateHistory: false, focusTarget: false });
+      });
     } else {
-      audioEl.pause();
+      updateActiveNavFromScroll();
     }
-  });
+  }
 
-  // 14. Initialize Everything on DOM Load
-  window.addEventListener("DOMContentLoaded", () => {
-    populateData();
-    resizeDust();
-    initHeroMarquee();
-    initMasterTimeline();
-    setupHonk();
-    renderLoop();
-  });
-
-  window.addEventListener("resize", () => {
-    resizeDust();
-  });
-
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();

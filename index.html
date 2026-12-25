@@ -2,582 +2,309 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Parth Saxena · AI Engineer — Portfolio</title>
-  <meta name="description" content="Parth Saxena — AI Engineer · Building Systems. Making things that make machines think. Shipped ML pipelines, multimodal emotion AI, and full-stack AI deployment.">
-  <link rel="icon" href="assets/images/favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Parth Saxena — AI / ML Engineer</title>
+  <meta name="description" content="Parth Saxena — AI / ML Engineer based in Kanpur. Building end-to-end machine learning systems from raw data to deployed interfaces.">
+  <meta name="theme-color" content="#03060D">
+  <link rel="icon" href="data:,">
 
-  <!-- Core Graphic Novel Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- GSAP & Lenis CDN Libraries -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <!-- GSAP & ScrollTrigger (optional motion enhancement; page stays fully usable without it) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 
   <!-- Portfolio Data Store -->
-  <script src="data/portfolio-data.js"></script>
+  <script src="data/portfolio-data.js" defer></script>
+  <script src="js/app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
 
-  <!-- =========================================================================
-       FIXED STAGE FRAME (PINNED VIEWPORT CANVASES)
-       ========================================================================= -->
-  <div class="stage-frame" id="stageFrame">
-    <div class="stage" id="stage">
-      
-      <!-- Canvas for Floating Ink Flecks / Atmospheric Dust -->
-      <canvas class="dust-canvas" id="dustCanvas" aria-hidden="true"></canvas>
+  <header class="site-header" id="siteHeader">
+    <a href="#home" class="brand-mark" aria-label="PS. — Parth Saxena, Home">PS.</a>
 
-      <!-- Autonomous / Interactive Cursor -->
-      <div class="comic-cursor" id="comicCursor" aria-hidden="true">
-        <div class="cursor-arrow">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M3 2L3 21L8 16L12 23L15 21.5L11 14.5L18 14.5L3 2Z" fill="#1C1B1F" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="cursor-name-pill" id="cursorPill">Builder</div>
+    <nav class="site-nav" aria-label="Primary">
+      <ul class="nav-list">
+        <li><a href="#work" class="nav-link" data-nav="work">Work</a></li>
+        <li><a href="#about" class="nav-link" data-nav="about">About</a></li>
+        <li><a href="#skills" class="nav-link" data-nav="skills">Skills</a></li>
+        <li><a href="#contact" class="nav-link" data-nav="contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menuToggle"
+      aria-expanded="false"
+      aria-controls="mobileNav"
+      aria-label="Open navigation menu"
+    >
+      Menu
+    </button>
+  </header>
+
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <div class="mobile-nav-inner">
+      <div class="mobile-nav-top">
+        <a href="#home" class="brand-mark" data-mobile-link="home">PS.</a>
+        <button type="button" class="menu-close" id="menuClose" aria-label="Close navigation menu">Close</button>
       </div>
+      <nav aria-label="Mobile navigation">
+        <ul class="mobile-nav-list">
+          <li><a href="#work" class="mobile-nav-link" data-mobile-link="work">Work</a></li>
+          <li><a href="#about" class="mobile-nav-link" data-mobile-link="about">About</a></li>
+          <li><a href="#skills" class="mobile-nav-link" data-mobile-link="skills">Skills</a></li>
+          <li><a href="#contact" class="mobile-nav-link" data-mobile-link="contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
 
-      <!-- Top Comic Navigation Bar -->
-      <header class="top-bar">
-        <div class="brand-badge">
-          <span class="brand-title">
-            <span class="comic-pen">🖋️</span>
-            <span id="brandName">Parth Saxena</span>
-          </span>
-          <span class="status-pill">
-            <span class="status-dot"></span>
-            <span id="brandStatus">Building Systems</span>
-          </span>
-        </div>
+  <main id="mainContent">
+    <!-- Opening camera sequence: Home -> FraudLens -->
+    <div class="opening-stage" id="openingStage">
+      <section class="scene scene-hero" id="home" data-section="home" aria-labelledby="heroTitle">
+        <picture class="scene-bg" aria-hidden="true">
+          <source media="(max-aspect-ratio: 4/5)" srcset="assets/orbital/home-portrait.webp" width="756" height="1344">
+          <img
+            src="assets/orbital/home-wide.webp"
+            alt=""
+            width="1344"
+            height="756"
+            loading="eager"
+            fetchpriority="high"
+            decoding="sync"
+            class="scene-img scene-img--hero"
+          >
+        </picture>
+        <div class="scene-scrim scene-scrim--hero" aria-hidden="true"></div>
 
-        <div class="nav-controls">
-          <!-- Audio Ambience Toggle -->
-          <button class="btn-comic sound-btn" id="soundBtn" aria-label="Toggle ambient sound">
-            <span class="sound-bars" aria-hidden="true">
-              <i></i><i></i><i></i><i></i>
-            </span>
-            <span id="soundLabel">Sound Off</span>
-          </button>
-
-          <!-- Quick Jump & Config Buttons -->
-          <button class="btn-comic" data-jump="works">Works</button>
-          <button class="btn-comic" data-jump="kanpur">Kanpur</button>
-          <button class="btn-comic" id="navDossierBtn">Dossier</button>
-          <button class="btn-comic solid" data-jump="contact">Contact</button>
-        </div>
-      </header>
-
-      <!-- Concentric Rings Tunnel (Portal into the Sketchpad) -->
-      <div class="tunnel-stage" id="tunnelStage" aria-hidden="true">
-        <div class="tunnel-ring" style="width: 320px; height: 320px;"></div>
-        <div class="tunnel-ring" style="width: 580px; height: 580px;"></div>
-        <div class="tunnel-ring" style="width: 860px; height: 860px;"></div>
-        <div class="tunnel-ring" style="width: 1200px; height: 1200px;"></div>
-      </div>
-
-      <!-- =========================================================================
-           SCENE 1: THE OPENING HOOK (The Drafting Table)
-           ========================================================================= -->
-      <section class="scene active" id="scene-hero" aria-label="Introduction">
-        <div class="hero-layout" id="heroLayout">
-          
-          <div class="hero-text-wrap" id="heroTextWrap">
-            <div class="hero-hook-badge" id="heroHook">AI Engineer · Building Systems</div>
-            <div class="hero-title-box" id="heroTitleBox">
-              <h1 class="hero-title" id="heroName">Parth Saxena</h1>
-              <div class="sel-box" id="selBox" aria-hidden="true">
-                <span></span><span></span><span></span><span></span>
-              </div>
-              <span class="dim-tag" id="dimTag" aria-hidden="true">840 × 110 px</span>
+        <div class="scene-inner">
+          <div class="copy-column hero-copy" id="heroCopy">
+            <p class="eyebrow" id="heroRole">AI / ML ENGINEER</p>
+            <h1 class="hero-title" id="heroTitle">Parth Saxena</h1>
+            <p class="hero-sentence" id="heroSentence">I build AI systems that solve everyday problems.</p>
+            <div class="hero-actions">
+              <a href="#work" class="cta-pill" id="heroCta">
+                <span id="heroCtaLabel">View projects</span>
+                <span aria-hidden="true">↘</span>
+              </a>
             </div>
-            <p class="hero-role" id="heroRole">AI Engineer · Automation Systems</p>
-            <p class="hero-tagline" id="heroTagline">"Making things that make machines think."</p>
           </div>
-
-          <!-- Illustrated Character at Drafting Table (Mature Indie Graphic Novel Style) -->
-          <div class="drafting-desk-container" id="deskContainer">
-            <svg class="drafting-desk-svg" id="deskSvg" viewBox="0 0 700 420" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Desk Lamp / Warm Ambient Glow Cone -->
-              <path d="M110 50 L30 420 L280 420 Z" fill="rgba(232, 168, 56, 0.07)" />
-
-              <!-- Soft Terminal Screen Ambient Glow from Laptop -->
-              <path d="M550 145 L420 400 L680 400 Z" fill="rgba(56, 189, 248, 0.06)" />
-
-              <!-- Drafting Table Wood Surface with Beveled Edge -->
-              <rect x="30" y="240" width="640" height="20" rx="4" fill="#C88A58" stroke="#18171C" stroke-width="3" />
-              <rect x="35" y="260" width="630" height="6" fill="#9F683A" stroke="#18171C" stroke-width="1.5" />
-              <!-- Desk Legs -->
-              <path d="M90 266 L75 420 M610 266 L625 420 M350 266 L350 420" stroke="#18171C" stroke-width="4.5" stroke-linecap="round" />
-
-              <!-- Left Side: Architectural Desk Lamp -->
-              <path d="M80 240 L115 140 L75 80" stroke="#18171C" stroke-width="4" stroke-linecap="round" fill="none" />
-              <path d="M55 85 L105 60 L92 42 L45 68 Z" fill="#242B35" stroke="#18171C" stroke-width="2.5" />
-              <circle cx="115" cy="140" r="4.5" fill="#E8A838" stroke="#18171C" stroke-width="2" />
-
-              <!-- Left Side: Moleskine Grid Notebook & Pen -->
-              <rect x="110" y="230" width="85" height="24" rx="3" fill="#FDFBF7" stroke="#18171C" stroke-width="2" />
-              <line x1="120" y1="237" x2="185" y2="237" stroke="#CBD5E1" stroke-width="1.5" />
-              <line x1="120" y1="244" x2="175" y2="244" stroke="#CBD5E1" stroke-width="1.5" />
-              <!-- Ribbon Bookmark -->
-              <path d="M145 230 L145 252 L149 248 L153 252 L153 230 Z" fill="#D95338" />
-              <!-- Pen on Desk -->
-              <line x1="88" y1="234" x2="88" y2="254" stroke="#18171C" stroke-width="3" stroke-linecap="round" />
-              <line x1="88" y1="234" x2="88" y2="238" stroke="#E8A838" stroke-width="3" stroke-linecap="round" />
-
-              <!-- Neck (Smooth skin fill matching face, zero seams) -->
-              <path d="M326 210 L374 210 L376 254 L324 254 Z" fill="#F5C89A" />
-              <path d="M328 226 Q350 238 372 226" fill="none" stroke="rgba(184, 134, 110, 0.35)" stroke-width="1.8" />
-
-              <!-- Character Body (Seamless, Balanced Symmetrical Torso & Relaxed Shoulders) -->
-              <path d="M210 420 
-                       C212 355, 215 305, 225 270 
-                       C240 244, 280 244, 322 244 
-                       Q350 258 378 244 
-                       C420 244, 460 244, 475 270 
-                       C485 305, 488 355, 490 420 Z" 
-                    fill="#1E232B" stroke="#1C1B1F" stroke-width="2" stroke-linejoin="round" />
-
-              <!-- Clean Crew Neck Collar Seam -->
-              <path d="M322 244 Q350 258 378 244" fill="none" stroke="#1C1B1F" stroke-width="2" stroke-linecap="round" />
-
-              <!-- Character Head (Human Proportions, Ligne Claire Inking) -->
-              <path id="charHead" d="M302 136 C296 195 318 228 350 228 C382 228 404 195 398 136 C394 88 306 88 302 136 Z" fill="#F5C89A" stroke="#1C1B1F" stroke-width="2" />
-              
-              <!-- Clean Ears -->
-              <ellipse cx="298" cy="154" rx="4.5" ry="9" fill="#F0BC8E" stroke="#1C1B1F" stroke-width="2" />
-              <ellipse cx="402" cy="154" rx="4.5" ry="9" fill="#F0BC8E" stroke="#1C1B1F" stroke-width="2" />
-
-              <!-- CHANGE 1: Flat-Top Crop with Scalloped Hairline -->
-              <path d="M298 122 C296 90 298 68 308 66 L392 66 C402 68 404 90 402 122 
-                       Q389 112 376 116 
-                       Q363 108 350 114 
-                       Q337 108 324 116 
-                       Q311 110 298 122 Z" 
-                    fill="#1C1B1F" stroke="#18171C" stroke-width="3" stroke-linejoin="round" />
-
-              <!-- Modern Sleek Thin Frame Glasses -->
-              <rect x="312" y="132" width="34" height="24" rx="6" fill="rgba(255,255,255,0.3)" stroke="#18171C" stroke-width="2.2" />
-              <rect x="354" y="132" width="34" height="24" rx="6" fill="rgba(255,255,255,0.3)" stroke="#18171C" stroke-width="2.2" />
-              <line x1="346" y1="142" x2="354" y2="142" stroke="#18171C" stroke-width="2.2" />
-              <line x1="300" y1="140" x2="312" y2="142" stroke="#18171C" stroke-width="2" />
-              <line x1="388" y1="142" x2="400" y2="140" stroke="#18171C" stroke-width="2" />
-
-              <!-- Eyebrows (Calm, Focused, Intentional) -->
-              <path d="M314 127 Q329 122 344 126" stroke="#18171C" stroke-width="2.5" stroke-linecap="round" fill="none" />
-              <path d="M356 126 Q371 122 386 127" stroke="#18171C" stroke-width="2.5" stroke-linecap="round" fill="none" />
-
-              <!-- Interactive Pupils (Almond Eye Sockets + Dynamic Mouse Tracking) -->
-              <circle id="pupil-l" cx="329" cy="144" r="4.5" fill="#18171C" />
-              <circle id="pupil-r" cx="371" cy="144" r="4.5" fill="#18171C" />
-              <!-- Specular Life Gleam -->
-              <circle cx="330.5" cy="142.5" r="1.5" fill="#FFFFFF" />
-              <circle cx="372.5" cy="142.5" r="1.5" fill="#FFFFFF" />
-
-              <!-- Refined Nose Profile -->
-              <path d="M350 146 L350 162 L356 163" stroke="#B8866E" stroke-width="2" stroke-linecap="round" fill="none" />
-
-              <!-- Calm, Confident Natural Smile -->
-              <path d="M341 176 Q350 183 359 176" stroke="#8E5A44" stroke-width="2.5" stroke-linecap="round" fill="none" />
-
-
-              <!-- Coaster with Chai Glass / Candle -->
-              <rect x="442" y="238" width="24" height="6" rx="2" fill="#D97706" />
-              <rect x="444" y="202" width="20" height="36" rx="3" fill="#E0E7FF" stroke="#18171C" stroke-width="2.2" />
-              <path d="M446 210 L462 210 L460 236 L448 236 Z" fill="#B45309" />
-              <!-- Steam Wisps -->
-              <path d="M451 194 Q447 182 453 170 M457 194 Q462 180 455 168" stroke="#D97706" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7" />
-
-              <!-- =============================================================
-                   RIGHT SIDE: SLEEK LAPTOP WITH GLOWING TERMINAL (ZOOM PORTAL TARGET)
-                   Center coordinate: x=550, y=182 (78.6%, 43.3%)
-                   ============================================================= -->
-              <g id="laptopContainer">
-                <!-- Laptop Base on Desk with Trackpad -->
-                <path d="M472 238 L628 238 L620 246 L480 246 Z" fill="#94A3B8" stroke="#18171C" stroke-width="2.5" />
-                <rect x="532" y="239" width="36" height="5" rx="1" fill="#64748B" />
-
-                <!-- Angled Display Screen Bezel -->
-                <rect x="484" y="136" width="132" height="92" rx="5" fill="#1E232B" stroke="#18171C" stroke-width="3" />
-
-                <!-- Glowing Code Editor Display (The Portal) -->
-                <rect id="laptopScreen" x="492" y="142" width="116" height="80" rx="3" fill="#0D1117" stroke="#38BDF8" stroke-width="1.5" />
-
-                <!-- Window Top Header Bar with Mini Dots -->
-                <rect x="492" y="142" width="116" height="12" rx="3" fill="#161B22" />
-                <circle cx="500" cy="148" r="2" fill="#EF4444" />
-                <circle cx="506" cy="148" r="2" fill="#FBBF24" />
-                <circle cx="512" cy="148" r="2" fill="#22C55E" />
-                <text x="520" y="151" fill="#64748B" font-family="JetBrains Mono" font-size="5" font-weight="600">terminal — bash</text>
-
-                <!-- Code Lines / Terminal Text -->
-                <text x="498" y="164" fill="#38BDF8" font-family="JetBrains Mono" font-size="5" font-weight="700">&gt; systems.run() — 6 projects shipped. 5 live.</text>
-                <rect x="498" y="171" width="55" height="3" rx="1" fill="#4ADE80" opacity="0.85" />
-                <rect x="498" y="177" width="85" height="3" rx="1" fill="#C084FC" opacity="0.85" />
-                <rect x="498" y="183" width="40" height="3" rx="1" fill="#38BDF8" opacity="0.85" />
-                <rect x="498" y="189" width="70" height="3" rx="1" fill="#FCD34D" opacity="0.85" />
-                
-                <!-- Blinking Code Prompt Cursor -->
-                <rect id="terminalCursor" x="572" y="188" width="3.5" height="5" fill="#38BDF8" />
-              </g>
-            </svg>
-          </div>
-
-          <!-- Bottom-Right Subtle Scroll Hint (Quiet Aside) -->
-          <div class="scroll-hint-corner" id="scrollHint">
-            <span class="hint-text">Scroll to step inside</span>
-            <span class="hint-arrow" aria-hidden="true">↓</span>
-          </div>
-
         </div>
+
+        <button type="button" class="scroll-cue" id="scrollCue" aria-label="Scroll to selected work">
+          <span>Scroll</span>
+          <span aria-hidden="true">↓</span>
+        </button>
       </section>
 
-      <!-- =========================================================================
-           SCENE 2: THE BELIEF STATEMENT (The Stance)
-           ========================================================================= -->
-      <section class="scene" id="scene-belief" aria-label="The Stance">
-        <div class="belief-wrap">
-          <div class="comic-box dark">
-            <div class="comic-kicker">✦ THE STANCE</div>
-            <h2 class="belief-lead">
-              I don't train models to get metrics.<br>
-              <span class="carve-highlight">
-                I train them to solve things.
-                <span class="chisel-strike" id="chiselStrike"></span>
+      <!-- Selected Work anchor sits directly at the first project -->
+      <div id="work" class="work-anchor" aria-hidden="true"></div>
+
+      <div id="projectsContainer">
+        <!-- First project pre-rendered semantically before JS runs; full list synced from PORTFOLIO_DATA -->
+        <section
+          class="scene scene-project is-first-project"
+          id="fraudlens"
+          data-section="work"
+          data-project-id="fraudlens"
+          data-project-index="0"
+          aria-labelledby="title-fraudlens"
+        >
+          <picture class="scene-bg" aria-hidden="true">
+            <source media="(max-aspect-ratio: 4/5)" data-srcset="assets/orbital/fraudlens-portrait.webp" width="756" height="1344">
+            <img
+              data-src="assets/orbital/fraudlens-wide.webp"
+              alt=""
+              width="1344"
+              height="756"
+              decoding="async"
+              class="scene-img scene-img--card"
+            >
+          </picture>
+          <div class="scene-scrim" aria-hidden="true"></div>
+
+          <div class="scene-inner">
+            <div class="copy-column project-copy">
+              <p class="eyebrow project-eyebrow">
+                <span>SELECTED WORK</span>
+                <span class="project-index" aria-label="Project 1 of 6">01 / 06</span>
+              </p>
+              <h2 class="project-title" id="title-fraudlens">FraudLens</h2>
+              <p class="project-summary">Flag unusual card transactions and show which risk signals contributed.</p>
+              <p class="project-tools">Python<span class="tool-sep" aria-hidden="true">/</span>Random Forest<span class="tool-sep" aria-hidden="true">/</span>Rule-based scoring</p>
+              <div class="project-actions">
+                <button type="button" class="text-action" data-open-project="fraudlens">
+                  <span>View project</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-nav" aria-label="Project navigation">
+            <button type="button" class="arrow-btn" data-project-step="-1" aria-label="Previous project" disabled>
+              <span aria-hidden="true">←</span>
+            </button>
+            <button type="button" class="arrow-btn" data-project-step="1" aria-label="Next project: MoodWave">
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Remaining projects outside opening-stage are appended into #moreProjectsContainer -->
+    <div id="moreProjectsContainer"></div>
+
+    <!-- About -->
+    <section class="scene scene-about" id="about" data-section="about" aria-labelledby="aboutTitle">
+      <picture class="scene-bg" aria-hidden="true">
+        <img
+          data-src="assets/orbital/about-wide.webp"
+          alt=""
+          width="1344"
+          height="756"
+          decoding="async"
+          class="scene-img scene-img--about"
+        >
+      </picture>
+      <div class="scene-scrim scene-scrim--about" aria-hidden="true"></div>
+
+      <div class="scene-inner">
+        <div class="copy-column">
+          <p class="eyebrow" id="aboutKicker">ABOUT</p>
+          <h2 class="section-title" id="aboutTitle">Based in Kanpur.</h2>
+          <p class="section-body" id="aboutOpener">
+            I’m an AI/ML engineering student based in Kanpur. I like following a problem from the first messy dataset to the interface someone actually uses.
+          </p>
+          <p class="section-secondary" id="aboutStory">
+            From imbalanced fraud classifiers and acoustic CNNs to FastAPI backends and clean frontends, I focus on systems that hold up outside a notebook.
+          </p>
+          <div class="section-actions">
+            <button type="button" class="text-action" id="openDossierBtn">
+              <span>Education &amp; dossier</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="scene scene-skills" id="skills" data-section="skills" aria-labelledby="skillsTitle">
+      <picture class="scene-bg" aria-hidden="true">
+        <img
+          data-src="assets/orbital/skills-wide.webp"
+          alt=""
+          width="1344"
+          height="756"
+          decoding="async"
+          class="scene-img scene-img--skills"
+        >
+      </picture>
+      <div class="scene-scrim scene-scrim--skills" aria-hidden="true"></div>
+
+      <div class="scene-inner">
+        <div class="copy-column copy-column--wide">
+          <p class="eyebrow" id="skillsKicker">SKILLS</p>
+          <h2 class="section-title" id="skillsTitle">Tools that ship systems.</h2>
+          <p class="section-secondary" id="skillsSummary">
+            Every tool in my stack earns its place by taking a model from raw data to a working interface.
+          </p>
+          <ul class="skills-outcomes" id="skillsGroupsList">
+            <li class="skills-outcome-item">
+              <span class="skills-group-name">Tabular ML &amp; Risk</span>
+              <span class="skills-group-tools">Python, Scikit-learn, Random Forest, Logistic Regression</span>
+              <span class="skills-group-links">
+                <a href="#fraudlens" class="inline-project-link">FraudLens</a>
+                <span aria-hidden="true">·</span>
+                <a href="#heart-disease-predictor" class="inline-project-link">Heart Disease Predictor</a>
               </span>
-            </h2>
-            <p class="belief-body">
-              A model that hits 92% in a notebook and breaks in production isn't a win — it's a warning sign.<br>
-              Every system I build goes all the way: pipeline, training, evaluation, deployment, real users.
-            </p>
-            <p class="belief-punchline">
-              If it doesn't ship, it doesn't count.
-            </p>
+            </li>
+            <li class="skills-outcome-item">
+              <span class="skills-group-name">Audio, Vision &amp; Recommendations</span>
+              <span class="skills-group-tools">TensorFlow, Librosa, Gemini Vision, Collaborative Filtering, TMDB</span>
+              <span class="skills-group-links">
+                <a href="#moodwave" class="inline-project-link">MoodWave</a>
+                <span aria-hidden="true">·</span>
+                <a href="#nutritrack-pro" class="inline-project-link">NutriTrack-PRO</a>
+                <span aria-hidden="true">·</span>
+                <a href="#movierec" class="inline-project-link">MovieRec</a>
+              </span>
+            </li>
+            <li class="skills-outcome-item">
+              <span class="skills-group-name">APIs, Frontends &amp; Deployment</span>
+              <span class="skills-group-tools">FastAPI, React, Streamlit, MongoDB, Docker, HTML5 Canvas</span>
+              <span class="skills-group-links">
+                <a href="#nutritrack-pro" class="inline-project-link">NutriTrack-PRO</a>
+                <span aria-hidden="true">·</span>
+                <a href="#moodwave" class="inline-project-link">MoodWave</a>
+                <span aria-hidden="true">·</span>
+                <a href="#trackdown" class="inline-project-link">TrackDown</a>
+              </span>
+            </li>
+          </ul>
+          <div class="section-actions">
+            <button type="button" class="text-action" id="openSkillsBtn">
+              <span>Full technical list</span>
+              <span aria-hidden="true">↗</span>
+            </button>
           </div>
-        </div>
-      </section>
-
-      <!-- =========================================================================
-           SCENE 3: WHAT I ACTUALLY DO (The Craft)
-           ========================================================================= -->
-      <section class="scene" id="scene-craft" aria-label="The Craft">
-        <div class="craft-layout">
-          <div class="craft-left">
-            <div class="comic-box">
-              <div class="comic-kicker">⚙️ THE CRAFT</div>
-              <h2 class="comic-headline">I build AI systems that actually run.</h2>
-              <p class="comic-p">
-                Things that handle the real world — class imbalance, multimodal signals, and live production traffic.
-              </p>
-              <div style="margin-top: 18px; font-weight: 800; font-size: 16.5px; color: var(--accent-terracotta);">
-                "Not demos. Not Colab notebooks. Deployed, working products."
-              </div>
-            </div>
-          </div>
-
-          <div class="craft-schematic">
-            <div class="pipeline-node">
-              <div class="node-icon">⚡</div>
-              <div>
-                <h4>ML Pipelines & Fraud Intelligence</h4>
-                <p>End-to-end data pipelines built for real-world noise — class imbalance, missing data, adversarial edge cases. Every model ships with explainability baked in.</p>
-              </div>
-            </div>
-
-            <div class="pipeline-node">
-              <div class="node-icon">👁️</div>
-              <div>
-                <h4>Multimodal & Emotion AI</h4>
-                <p>Audio. Vision. Text. Combining signals to make machines that understand context — not just classify inputs.</p>
-              </div>
-            </div>
-
-            <div class="pipeline-node">
-              <div class="node-icon">🧱</div>
-              <div>
-                <h4>Full-Stack AI Deployment</h4>
-                <p>FastAPI backends. React frontboards. MongoDB. Docker. I deploy my own models because I want to understand every layer they run on.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================================
-           SCENE 4: THE ORIGIN (~2 Years In / 4-Panel Comic Strip)
-           ========================================================================= -->
-      <section class="scene" id="scene-origin" aria-label="The Origin">
-        <div class="origin-layout">
-          <div class="comic-box" style="text-align: center; max-width: 860px;">
-            <div class="comic-kicker">⏳ THE ORIGIN</div>
-            <h2 class="comic-headline">~2 years in. Every project started as a frustration.</h2>
-            <p class="comic-p" style="margin: 8px auto 0;">
-              I didn't get into AI because it was trending. I got into it because I kept running into problems that existing tools were too dumb, too expensive, or too inflexible to solve. So I built the tools myself.
-            </p>
-          </div>
-
-          <div class="comic-strip-4panel">
-            <div class="comic-panel">
-              <span class="panel-num">PANEL 01 · NUTRITION</span>
-              <div class="panel-art">🥑</div>
-              <p class="panel-caption">"Calorie apps made me enter every ingredient by hand."</p>
-              <div>
-                <span class="panel-resolution">→ BUILT NUTRITRACK-PRO</span>
-                <p class="panel-detail">Photograph food. Get macros instantly. Gemini Vision API. 92% accuracy. 80% less manual work.</p>
-              </div>
-            </div>
-
-            <div class="comic-panel">
-              <span class="panel-num">PANEL 02 · FOCUS</span>
-              <div class="panel-art">⏱️</div>
-              <p class="panel-caption">"Studying without structure was pure chaos."</p>
-              <div>
-                <span class="panel-resolution">→ BUILT TRACKDOWN</span>
-                <p class="panel-detail">Pomodoro tracker with streaks and visual progress. Built it in a weekend. Still use it every day.</p>
-              </div>
-            </div>
-
-            <div class="comic-panel">
-              <span class="panel-num">PANEL 03 · EMPATHY</span>
-              <div class="panel-art">🤍</div>
-              <p class="panel-caption">"Wanted a quiet way to know if someone around me was struggling."</p>
-              <div>
-                <span class="panel-resolution">→ BUILT MOODWAVE</span>
-                <p class="panel-detail">Speak into it. It reads your emotional state. CNN on audio features. 87% accuracy. Live on Hugging Face.</p>
-              </div>
-            </div>
-
-            <div class="comic-panel">
-              <span class="panel-num">PANEL 04 · TRUST</span>
-              <div class="panel-art">🔍</div>
-              <p class="panel-caption">"Fraud detection systems shouldn't be a black box."</p>
-              <div>
-                <span class="panel-resolution">→ BUILT FRAUDLENS</span>
-                <p class="panel-detail">284,807 real transactions. Random Forest + SHAP. Every decision explained. Live on Hugging Face.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================================
-           SCENE 5: THE WORK (Scroll-Scrubbed Horizontal Track as on nesilnoble.com)
-           ========================================================================= -->
-      <section class="scene work" id="scene-works" aria-label="Selected Projects">
-        <div class="track" id="track">
-          <!-- Work Header Block -->
-          <div class="work-head">
-            <div class="comic-kicker">📁 SELECTED WORK</div>
-            <h2 class="comic-headline">Selected Projects.</h2>
-            <p class="work-desc">
-              Things I've engineered and shipped.
-            </p>
-            <div class="works-meta-box">
-              <div class="meta-row">
-                <span class="meta-label">Shipped Systems</span>
-                <span class="meta-val">06 Projects</span>
-              </div>
-              <div class="meta-row">
-                <span class="meta-label">Focus Areas</span>
-                <span class="meta-val">Vision AI · RecSys · NLP · Fraud · GenAI</span>
-              </div>
-            </div>
-
-            <!-- Quick Category Jump Pills -->
-            <div class="works-tabs" id="worksTabs" role="tablist" aria-label="Project Categories">
-              <!-- Dynamically populated from PORTFOLIO_DATA.projects -->
-            </div>
-
-            <div class="scroll-track-indicator">
-              <span class="track-indicator-pulse"></span>
-              <span>Scroll down to walk the track →</span>
-            </div>
-          </div>
-
-          <!-- Dynamic Project Cards Container -->
-          <div class="track-cards-wrap" id="projectsGrid">
-            <!-- Dynamically populated from PORTFOLIO_DATA.projects -->
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================================
-           SCENE 6: THE PHILOSOPHY (The Balance)
-           ========================================================================= -->
-      <section class="scene" id="scene-philosophy" aria-label="Philosophy">
-        <div class="philosophy-wrap">
-          <div class="comic-box dark">
-            <div class="comic-kicker">⚖️ THE PHILOSOPHY</div>
-            <h2 class="comic-headline" style="font-size: clamp(28px, 4vw, 54px);">
-              Intelligence should feel invisible.
-            </h2>
-            <p class="comic-p" style="margin: 16px auto 0;">
-              A model that needs a manual isn't smart — it's just complicated. The real work is making something powerful enough to handle the hard parts, and simple enough that you trust it without thinking about it.
-            </p>
-            <p class="comic-p" style="margin: 12px auto 0; font-size: 15px; opacity: 0.9;">
-              That's where I build. Not at the boundary of capability. At the boundary of capability and clarity.
-            </p>
-          </div>
-
-          <!-- Minimalist Vector Balance Scale -->
-          <svg class="balance-scale-svg" viewBox="0 0 400 100" fill="none">
-            <line x1="40" y1="50" x2="360" y2="50" stroke="#FAF7F0" stroke-width="4" stroke-linecap="round" />
-            <polygon points="200,30 215,65 185,65" fill="#E8A838" stroke="#FAF7F0" stroke-width="2" />
-            <!-- Left Pan: Complex Engineering -->
-            <circle cx="60" cy="50" r="18" fill="#14B8A6" stroke="#FAF7F0" stroke-width="3" />
-            <text x="60" y="85" text-anchor="middle" fill="#FAF7F0" font-family="Space Grotesk" font-weight="700" font-size="12">CAPABILITY</text>
-            <!-- Right Pan: Simple Trust -->
-            <circle cx="340" cy="50" r="18" fill="#D95338" stroke="#FAF7F0" stroke-width="3" />
-            <text x="340" y="85" text-anchor="middle" fill="#FAF7F0" font-family="Space Grotesk" font-weight="700" font-size="12">SIMPLICITY</text>
-          </svg>
-        </div>
-      </section>
-
-      <!-- =========================================================================
-           SCENE 7: BASED IN KANPUR (The Human Anchor & The Ride)
-           ========================================================================= -->
-      <section class="scene" id="scene-kanpur" aria-label="Kanpur Roots">
-        <div class="kanpur-layout">
-          <div class="kanpur-header">
-            <div class="comic-box">
-              <div class="comic-kicker">📍 THE HUMAN ANCHOR</div>
-              <h2 class="comic-headline">Based in Kanpur, UP.</h2>
-              <p class="comic-p" style="font-weight: 600; color: var(--ink);">
-                The Manchester of the East — industrial by heritage, Biryani and Thandai by soul, and the Ganga flowing quietly through all of it.
-              </p>
-              <p class="comic-p" style="margin-top: 6px; font-size: 14.5px;">
-                It's a city that doesn't perform. It just works. Directly. Without pretense. That's shaped how I build too: no unnecessary weight, no overengineering, just clear thinking applied to real problems.
-              </p>
-              <div style="margin-top: 14px; font-weight: 800; font-size: 15px; color: var(--accent-terracotta);">
-                "Fast to start. Hard to stop. Kanpuriya by default."
-              </div>
-            </div>
-          </div>
-
-          <!-- Animated Kanpur Skyline & Vikram Auto-Rickshaw -->
-          <div class="kanpur-panorama">
-            <!-- Skyline SVG (Industrial Mills, Temple Shikharas, Ghats) -->
-            <svg class="kanpur-skyline-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
-              <!-- Distant Ganga Waves -->
-              <path d="M0 160 Q150 145 300 155 T600 150 T900 155 L1000 160 Z" fill="rgba(20, 184, 166, 0.15)" />
-              <!-- Industrial Brick Chimneys & Temple Silhouettes -->
-              <rect x="120" y="60" width="18" height="90" fill="#2E2B38" />
-              <rect x="180" y="80" width="22" height="70" fill="#3E394A" />
-              <!-- Temple Shikhara Spire -->
-              <polygon points="320,50 335,140 305,140" fill="#A84332" />
-              <polygon points="460,70 472,140 448,140" fill="#3E394A" />
-              <!-- Ghat Steps -->
-              <path d="M0 150 L1000 150" stroke="#18171C" stroke-width="4" />
-            </svg>
-
-            <!-- Ground Road Strip -->
-            <div class="road-strip"></div>
-
-            <!-- Stylized Animated Kanpur Vikram Auto-Rickshaw -->
-            <div class="kanpur-auto-wrap" id="kanpurAuto">
-              <span class="honk-bubble" id="honkBtn" title="Click to honk!">BEEP! 📯</span>
-              <svg class="auto-svg" viewBox="0 0 240 160" fill="none">
-                <!-- Vehicle Body (Classic UP Green/Yellow Auto) -->
-                <path d="M30 110 L50 45 L150 45 L195 85 L200 120 L30 120 Z" fill="#EAB308" stroke="#18171C" stroke-width="3.5" stroke-linejoin="round" />
-                <!-- Green Lower Half -->
-                <path d="M30 90 L200 90 L200 120 L30 120 Z" fill="#15803D" stroke="#18171C" stroke-width="3" />
-                <!-- Open Passenger Cabin Window -->
-                <rect x="65" y="55" width="75" height="40" rx="4" fill="#FEF08A" stroke="#18171C" stroke-width="2.5" />
-                <!-- Windshield -->
-                <path d="M148 55 L180 85 L148 85 Z" fill="#E0F2FE" stroke="#18171C" stroke-width="2.5" />
-                <!-- Luggage on Roof -->
-                <rect x="70" y="32" width="60" height="13" rx="3" fill="#B45309" stroke="#18171C" stroke-width="2.5" />
-
-                <!-- Front Wheel -->
-                <g class="auto-wheel" id="autoWheelFront" transform="translate(180, 120)">
-                  <circle cx="0" cy="0" r="18" fill="#1C1F1F" stroke="#FFF" stroke-width="2" />
-                  <circle cx="0" cy="0" r="7" fill="#9CA3AF" />
-                  <line x1="-14" y1="0" x2="14" y2="0" stroke="#FFF" stroke-width="2" />
-                </g>
-
-                <!-- Rear Wheel -->
-                <g class="auto-wheel" id="autoWheelRear" transform="translate(65, 120)">
-                  <circle cx="0" cy="0" r="18" fill="#1C1F1F" stroke="#FFF" stroke-width="2" />
-                  <circle cx="0" cy="0" r="7" fill="#9CA3AF" />
-                  <line x1="-14" y1="0" x2="14" y2="0" stroke="#FFF" stroke-width="2" />
-                </g>
-
-                <!-- Exhaust Smoke Puffs Container -->
-                <g id="exhaustPuffs"></g>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================================
-           SCENE 8: THE SIGNAL / CONTACT (The Handover)
-           ========================================================================= -->
-      <section class="scene" id="scene-contact" aria-label="Contact">
-        <div class="contact-wrap">
-          <div class="comic-box" style="max-width: 720px;">
-            <div class="comic-kicker">📡 THE SIGNAL</div>
-            <h2 class="comic-headline" style="font-size: 38px;">Let's build something real.</h2>
-            <p class="comic-p" style="margin: 12px auto 0;">
-              Open to AI/ML engineering roles — internships, full-time, freelance. Remote or on-site. Pan-India.
-            </p>
-            <p class="comic-p" style="margin: 6px auto 0; font-size: 15px;">
-              If you're working on something that needs a machine to think, I'd like to hear about it. Over email, or over chai.
-            </p>
-
-            <div class="contact-actions" style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
-              <div class="copy-mail-wrap" id="copyMailBtn" title="Click to copy email">
-                <span>parth_saxena44@yahoo.com</span>
-                <span style="font-size: 13px;">📋 Copy</span>
-              </div>
-              <button class="btn-comic" id="dossierBtn">✦ View Engineer Dossier (Skills & Specs)</button>
-            </div>
-
-            <div class="social-links-bar" id="socialsBar">
-              <!-- Injected from PORTFOLIO_DATA -->
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================================
-           BOTTOM NAVIGATION RULER WITH TICK MARKS
-           ========================================================================= -->
-      <div class="bottom-ruler">
-        <div class="ruler-track" id="rulerTrack">
-          <div class="ruler-progress-head" id="rulerHead"></div>
-        </div>
-        <div class="ruler-markers" id="rulerMarkers">
-          <!-- Populated from PORTFOLIO_DATA.chapters -->
         </div>
       </div>
+    </section>
 
-    </div>
-  </div>
+    <!-- Contact -->
+    <section class="scene scene-contact" id="contact" data-section="contact" aria-labelledby="contactTitle">
+      <picture class="scene-bg" aria-hidden="true">
+        <img
+          data-src="assets/orbital/contact-wide.webp"
+          alt=""
+          width="1344"
+          height="756"
+          decoding="async"
+          class="scene-img scene-img--contact"
+        >
+      </picture>
+      <div class="scene-scrim scene-scrim--contact" aria-hidden="true"></div>
 
-  <!-- Virtual Scroll Space Track (Controls overall scrub length) -->
-  <div class="scroll-space" id="scrollSpace"></div>
+      <div class="scene-inner">
+        <div class="copy-column">
+          <p class="eyebrow" id="contactKicker">CONTACT</p>
+          <h2 class="section-title" id="contactTitle">Let’s build something real.</h2>
+          <p class="section-body" id="contactBody">
+            Open to AI/ML engineering internships, full-time roles, and practical collaborations—remote or on-site across India.
+          </p>
 
-  <!-- =========================================================================
-       IN-SITU CASE STUDY DRAWER MODAL
-       ========================================================================= -->
-  <div class="case-drawer" id="caseDrawer" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="drawer-panel" id="drawerPanel">
-      <button class="btn-comic drawer-close-btn" id="drawerCloseBtn">← Back to Journey</button>
-      
-      <div id="drawerContent">
-        <!-- Injected on click -->
+          <div class="contact-email-row">
+            <a href="mailto:parth_saxena44@yahoo.com" class="contact-email" id="contactEmailLink">parth_saxena44@yahoo.com</a>
+            <button type="button" class="copy-email-btn" id="copyEmailBtn">Copy email</button>
+            <span class="sr-only" id="copyStatus" aria-live="polite"></span>
+          </div>
+
+          <ul class="contact-links" id="contactLinks">
+            <li><a href="https://github.com/Kris-Zar" target="_blank" rel="noopener noreferrer" class="external-link">GitHub <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://linkedin.com/in/parth-saxena-dev" target="_blank" rel="noopener noreferrer" class="external-link">LinkedIn <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://huggingface.co/Parth-Saxena" target="_blank" rel="noopener noreferrer" class="external-link">Hugging Face <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </div>
       </div>
+    </section>
+  </main>
+
+  <!-- Native accessible dialog for Case Studies, Dossier & Full Technical List -->
+  <dialog class="detail-dialog" id="detailDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <p class="eyebrow dialog-kicker" id="dialogKicker"></p>
+        <button type="button" class="dialog-close" id="dialogCloseBtn" aria-label="Close dialog">Close</button>
+      </div>
+      <div class="dialog-body" id="dialogBody" tabindex="0"></div>
     </div>
-  </div>
-
-  <!-- Audio Element for Tapri Lo-fi Sound -->
-  <audio id="ambientAudio" loop preload="none">
-    <source src="assets/audio/ambient.mp3" type="audio/mp3">
-  </audio>
-
-  <!-- Application Logic -->
-  <script src="js/app.js"></script>
+  </dialog>
 </body>
 </html>

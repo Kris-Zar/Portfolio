@@ -130,7 +130,7 @@ const PORTFOLIO_DATA = {
       ],
       stack: ["Python", "Random Forest", "Scikit-learn", "SHAP", "Pandas", "NumPy"],
       githubUrl: "https://github.com/Kris-Zar/FraudLens",
-      demoUrl: "https://huggingface.co/spaces/Parth-Saxena/FraudLens"
+      demoUrl: "https://fraudlens-hcqnsredvnqtndhiyrtgl6.streamlit.app/"
     },
     {
       id: "moodwave",

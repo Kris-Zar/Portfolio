@@ -94,7 +94,7 @@ const PORTFOLIO_DATA = {
         art: "🔍",
         problem: "Fraud detection systems shouldn't be a black box.",
         resolution: "→ BUILT FRAUDLENS",
-        detail: "284,807 real transactions. Random Forest + SHAP. Every decision explained. Live on Hugging Face."
+        detail: "Compare sample payments in Streamlit and see which rules raised the risk score."
       }
     ]
   },
@@ -113,24 +113,24 @@ const PORTFOLIO_DATA = {
       id: "fraudlens",
       num: "ISSUE 01",
       tab: "Fraud AI",
-      status: "Live on Hugging Face",
+      status: "Live on Streamlit",
       title: "FraudLens",
-      tagline: "Real-Time Credit Card Fraud Detection",
+      tagline: "Interactive Credit Card Risk Prototype",
       accent: "#E25241",
       beforeQuote: "Every fraudulent transaction left a pattern. I just made a machine that reads it.",
-      afterQuote: "284,807 transactions. 0.17% fraud. It catches what humans miss — and explains exactly why.",
-      description: "An end-to-end ML pipeline trained on real credit card transaction data. Built to handle extreme class imbalance using MCC + F1 dual-metric strategy — because accuracy alone is a lie when fraud is 0.17% of your data. Deployed on Hugging Face with real-time fraud probability scoring, a risk gauge, and full SHAP feature contribution breakdown. Every prediction is auditable. No black boxes.",
-      problem: "Credit card transaction datasets suffer from extreme 0.17% fraud skew. Naive classifiers achieve 99.8% nominal accuracy while failing on actual fraud cases, leaving financial institutions vulnerable with zero decision explainability.",
-      solution: "Engineered an end-to-end Random Forest pipeline optimized on MCC and F1 dual metrics. Integrated live TreeSHAP attribution to extract auditable per-transaction risk factors with an interactive risk gauge deployed on Hugging Face Spaces.",
+      afterQuote: "Two sample payments. Nine checks. See what drives the risk score.",
+      description: "An interactive credit card risk prototype combining a Random Forest with nine hand-written checks. Compare routine and unusual sample payments, inspect triggered rules, and review session activity. The hybrid score is illustrative, not a calibrated fraud probability.",
+      problem: "Only 492 of 284,807 transactions in the original dataset were fraudulent. A classifier that labels every payment legitimate would achieve 99.83% accuracy while missing every fraud case.",
+      solution: "Built a Streamlit interface that estimates the forest inputs from sample payment details and blends model output with rule scores. The signal list explains the rules, not individual model feature contributions.",
       highlights: [
-        "Trained on 284,807 real European credit card transactions with strict validation discipline",
-        "MCC + F1-score dual metric strategy neutralizing extreme 0.17% fraud class imbalance",
-        "Real-time SHAP feature contribution waterfalls — every single decision is transparently auditable",
-        "Containerized interactive deployment on Hugging Face Spaces with instant probability scoring"
+        "Original dataset: 284,807 transactions with 492 fraud cases",
+        "Random Forest and nine documented risk rules",
+        "Interactive risk gauge and triggered signal list",
+        "Compare sample payments and export session assessments as CSV"
       ],
-      stack: ["Python", "Random Forest", "Scikit-learn", "SHAP", "Pandas", "NumPy"],
+      stack: ["Python", "Streamlit", "Random Forest", "Scikit-learn", "Pandas", "NumPy"],
       githubUrl: "https://github.com/Kris-Zar/FraudLens",
-      demoUrl: "https://huggingface.co/spaces/Parth-Saxena/FraudLens"
+      demoUrl: "https://fraudlens-hcqnsredvnqtndhiyrtgl6.streamlit.app/"
     },
     {
       id: "moodwave",

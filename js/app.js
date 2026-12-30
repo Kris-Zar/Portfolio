@@ -350,7 +350,7 @@
 
   // 11. Copy Email Interaction
   copyMailBtn.addEventListener("click", () => {
-    const email = DATA.personal.email || "parth_saxena44@yahoo.com";
+    const email = DATA.personal.email || "krishu.dev12@gmail.com";
     if(!navigator.clipboard){location.href='mailto:'+email;return}
     navigator.clipboard.writeText(email).then(() => {
       const orig = copyMailBtn.innerHTML;

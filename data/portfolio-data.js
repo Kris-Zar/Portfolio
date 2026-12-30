@@ -17,7 +17,7 @@ const PORTFOLIO_DATA = {
     subTagline: "AI Engineer · Automation Systems",
     status: "Building Systems",
     terminalLine: "> systems.run() — 6 projects shipped. 5 live. Still building.",
-    email: "parth_saxena44@yahoo.com",
+    email: "krishu.dev12@gmail.com",
     location: "Based in Kanpur, UP",
     experience: "~2 years in. Still building.",
     socials: [
@@ -277,7 +277,7 @@ const PORTFOLIO_DATA = {
     kicker: "📡 THE SIGNAL",
     headline: "Let's build something real.",
     body: "Open to AI/ML engineering roles — internships, full-time, freelance. Remote or on-site. Pan-India.\n\nIf you're working on something that needs a machine to think, I'd like to hear about it. Over email, or over chai.",
-    email: "parth_saxena44@yahoo.com"
+    email: "krishu.dev12@gmail.com"
   },
 
   // Technical Skills Dossier
